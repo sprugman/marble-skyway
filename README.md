@@ -33,3 +33,5 @@ Everything is in the `<script>` in `index.html`, in this order:
 To add a kind of track, write a function in `PIECE`, then give it a first level in `INTRO`.
 
 Raise `VERSION` near the top of the script with every update. It shows in the corner of the title and pause screens, so you can tell which version a device has loaded. The Update button beside it compares that number with the live site and reloads if the site is newer, so an update without a raised number won't be picked up.
+
+Progress is saved on the device, separately for each Home Screen icon and browser. **Move progress** on the title screen copies it as a short code to paste into another copy of the game. Pasting keeps the better of the two saves.
