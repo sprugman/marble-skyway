@@ -49,7 +49,9 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
 #skin{display:inline-block;background:#fff;border-radius:16px;padding:6px 18px;margin-bottom:14px}
 #hint{display:table;margin:16px auto 0;padding:5px 16px;border-radius:14px;background:rgba(18,48,92,.82);color:#fff;font-size:17px}
 
-.ver{position:absolute;right:14px;bottom:10px;color:#fff;font-size:15px;text-shadow:0 1px 3px #12305c,0 0 2px #12305c}
+.ver{position:absolute;right:12px;bottom:6px;white-space:nowrap;color:#fff;font-size:15px;text-align:right}
+.ver span{margin-right:9px;text-shadow:0 1px 3px #12305c,0 0 2px #12305c}
+.ver .upd{color:#12305c;font-size:15px;min-height:40px;padding:4px 14px;border-radius:13px;box-shadow:0 3px 0 rgba(18,48,92,.35)}
 .card{position:absolute;top:50%;left:50%;width:360px;max-width:92%;max-height:92%;overflow:auto;-webkit-overflow-scrolling:touch;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);background:#fff;border-radius:28px;padding:26px 24px 28px;text-align:center;box-shadow:0 10px 0 rgba(18,48,92,.35)}
 .card h2{margin:0 0 6px;font-size:34px;line-height:1.1}
 .card p{margin:8px 0;font-size:18px}
@@ -156,8 +158,8 @@ function shade(c,k){return [c[0]*k,c[1]*k,c[2]*k];}
 var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- saved progress ---------- */
-var VERSION=4; /* shown on the title and pause screens: raise it with every update */
-[].forEach.call(document.querySelectorAll('.ver'),function(e){e.textContent='Version '+VERSION;});
+var VERSION=5; /* shown on the title and pause screens: raise it with every update */
+[].forEach.call(document.querySelectorAll('.ver'),function(e){e.innerHTML='<span>Version '+VERSION+'</span><button class="pill upd">Update</button>';});
 var KEY='marble-skyway-1',save={max:1,cur:1,coins:0,own:[0],skin:0,gems:{},mute:false};
 try{var old=JSON.parse(localStorage.getItem(KEY));if(old)for(var k0 in save)if(old[k0]!==undefined)save[k0]=old[k0];}catch(e){}
 function store(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}}
@@ -1142,6 +1144,19 @@ tap('go',function(){start(L.num+1);play();});tap('again',function(){start(L.num)
 tap('home',function(){setPause(true);});tap('resume',function(){setPause(false);});
 function bank(){save.coins+=got;got=0;store();}
 tap('restart',function(){bank();setPause(false);start(L.num);play();});tap('quit',function(){bank();setPause(false);start(L.num);});
+/* Update: fetch the page past the device's saved copy, and reload if it is a newer version. */
+var updating=false;
+function update(){
+  var B0=document.querySelectorAll('.upd'),url=location.href.split('#')[0];
+  function say(t,done){[].forEach.call(B0,function(b){b.textContent=t;});if(done)setTimeout(function(){updating=false;say('Update');},2200);}
+  if(updating)return;updating=true;bank();wallet();say('Checking');
+  if(!window.fetch||location.protocol.indexOf('http')){location.reload();return;}
+  fetch(url,{cache:'reload'}).then(function(q){if(!q.ok)throw 0;return q.text();}).then(function(t){
+    var m=/var VERSION=(\d+)/.exec(t);if(!m)throw 0;
+    if(+m[1]>VERSION){say('Updating');location.reload();}else say('Up to date',true);
+  }).catch(function(){say('Try again later',true);});
+}
+[].forEach.call(document.querySelectorAll('.upd'),function(b){b.addEventListener('click',function(){audio();update();});});
 tap('mute',function(){save.mute=!save.mute;store();if(master)master.gain.value=save.mute?0:1;muteIcon();});
 function muteIcon(){$('waves').style.display=save.mute?'none':'';$('cross').style.display=save.mute?'':'none';}
 tap('levels',function(){var h='',i,g,n=max(12,Math.ceil((save.max+1)/4)*4);for(i=1;i<=n;i++){g=save.gems[i]||0;g=(g&1)+(g>>1&1)+(g>>2&1);h+='<button data-n="'+i+'"'+(i>save.max?' disabled':'')+'>'+i+(i<=save.max?'<small>'+g+'/3 gems</small>':'')+'</button>';}$('grid').innerHTML=h;$('list').hidden=false;});
