@@ -2,7 +2,7 @@
 
 A 3D rolling-ball obstacle game for phones, tablets and desktop browsers, in the style of Going Balls.
 
-The whole game is one file, `index.html`: plain JavaScript (ES5) and WebGL 1, with no libraries and no build step.
+`apple-touch-icon.png` is the Home Screen and browser tab icon. The whole game is one file, `index.html`: plain JavaScript (ES5) and WebGL 1, with no libraries and no build step.
 
 ## Run it
 

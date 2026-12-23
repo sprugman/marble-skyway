@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Marble Skyway">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
 <style>
 /* Written for old Safari: no flex gap, inset, clamp() or min() */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -158,7 +160,7 @@ function shade(c,k){return [c[0]*k,c[1]*k,c[2]*k];}
 var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- saved progress ---------- */
-var VERSION=6; /* shown on the title and pause screens: raise it with every update */
+var VERSION=7; /* shown on the title and pause screens: raise it with every update */
 [].forEach.call(document.querySelectorAll('.ver'),function(e){e.innerHTML='<span>Version '+VERSION+'</span><button class="pill upd">Update</button>';});
 var KEY='marble-skyway-1',save={max:1,cur:1,coins:0,own:[0],skin:0,gems:{},mute:false};
 try{var old=JSON.parse(localStorage.getItem(KEY));if(old)for(var k0 in save)if(old[k0]!==undefined)save[k0]=old[k0];}catch(e){}
