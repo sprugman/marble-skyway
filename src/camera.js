@@ -20,7 +20,6 @@ export function camera(dt,low){
     if(game.mode==='play'){if(B.vf*game.face<-2)cam.backT+=dt;else cam.backT=max(0,cam.backT-dt*3);if(cam.backT>1){game.face=-game.face;cam.backT=0;cam.swing=true;}}else game.face=1;
     cam.rev=lerp(cam.rev,game.mode==='play'?clamp((-B.vf*game.face-1.5)/4,0,1):0,min(1,dt*2.6));
     var turn=n.yaw+(game.face<0?PI:0)-cam.yaw;turn-=2*PI*Math.round(turn/(2*PI));
-    
     /* big turns ease in and out; ordinary bends are followed more closely */
     if(cam.swing){if(abs(turn)>2.4&&turn*cam.v<0)turn+=cam.v>0?2*PI:-2*PI;cam.v+=(clamp(turn*2.6,-2.9,2.9)-cam.v)*min(1,dt*6);if(abs(turn)<.08)cam.swing=false;}
     else cam.v+=(turn*4.5-cam.v)*min(1,dt*16);

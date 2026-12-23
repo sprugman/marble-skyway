@@ -10,7 +10,7 @@ import {mi,portals,deckBelow} from './paths.js';
 import {L,makeLevel} from './level.js';
 import {B,physics,spin,FEEL} from './physics.js';
 import {audio,tone,sfx,roll} from './sound.js';
-import {dp,burst,confetti,dust} from './particles.js';
+import {dp,burst,confetti,dust,moveDust} from './particles.js';
 import {toast,drawGems,wallet,gemRow} from './hud.js';
 import {camSnap,camera} from './camera.js';
 
@@ -46,40 +46,94 @@ function finish(){
   confetti(L.pins.M[12],L.pins.M[13]+1,L.pins.M[14]);
 }
 export function step(dt){
-  var i,c,d,N=L.nodes;
-  if(game.mode==='play'||game.mode==='bowl'||game.mode==='dead'||game.mode==='done'){
-    var kx=(ctl.keys[39]||ctl.keys[68]?1:0)-(ctl.keys[37]||ctl.keys[65]?1:0),ky=(ctl.keys[38]||ctl.keys[87]||ctl.keys[32]?1:0)-(ctl.keys[40]||ctl.keys[83]?1:0);
-    if(!kx&&!ky)ctl.keyFace=game.face;else{ctl.pushL+=kx*dt*24*ctl.keyFace;ctl.pushF+=ky*dt*20*ctl.keyFace;}
-    if(ky)ctl.flickDir=0;
-    var n=max(1,Math.ceil(dt*110)),h=dt/n;for(i=0;i<n;i++)physics(h);
-  }else{game.clock+=dt;for(i=0;i<L.objs.length;i++)if(mi(L.objs[i].i)<110)L.objs[i].upd(game.clock,dt);spin(0,dt*.5*cos(game.clock*.7),0);}
+  var low,safe;
+  if(game.mode==='title')idle(dt);else rollOn(dt);
   if(game.comboT>0&&(game.comboT-=dt)<=0)game.combo=0;
   if(game.mode==='play'||game.mode==='bowl'){
-    for(i=0;i<L.coins.length;i++){c=L.coins[i];if(!c.on||abs(mi(c.i)-mi(B.i))>5)continue;d=Math.pow(c.x-B.x,2)+Math.pow(c.y-B.y,2)+Math.pow(c.z-B.z,2);
-      if(d<1.1){c.on=false;game.got++;sfx.coin(game.combo++);game.comboT=.9;burst(c.x,c.y,c.z,6,GOLD,3,1);wallet();}}
-    if(game.mode==='play')portals();
-    for(i=0;i<L.chests.length;i++){c=L.chests[i];if(!c.on||mi(c.i)!==mi(B.i)||Math.pow(c.M[12]-B.x,2)+Math.pow(c.M[13]-B.y,2)+Math.pow(c.M[14]-B.z,2)>2.6)continue;
-      c.on=false;game.got+=25;treasure++;sfx.win();burst(c.M[12],c.M[13]+.7,c.M[14],45,GOLD,6,1);wallet();toast('Treasure! +25',1.4);}
-    for(i=0;i<3;i++){c=L.gems[i];if(!c.on||abs(mi(c.i)-mi(B.i))>5)continue;d=Math.pow(c.x-B.x,2)+Math.pow(c.y-B.y,2)+Math.pow(c.z-B.z,2);
-      if(d<1.7){c.on=false;gemBits|=1<<i;game.got+=5;sfx.gem();burst(c.x,c.y,c.z,18,hex('#ff66a8'),5,1);drawGems();wallet();toast('Gem!',.7);}}
-    for(i=0;i<L.checks.length;i++){c=L.checks[i];if(i===curCheck||abs(B.i-c.i)>2||B.ground<=0)continue;curCheck=i;game.spawnI=c.i;
-      if(!c.on){c.on=true;sfx.check();toast('Checkpoint',.8);burst(B.x,B.y+1,B.z,20,hex('#25c26e'),5,0);}}
+    pickUp();
     if(B.boost>.2&&!calm&&Math.random()<dt*50)dust(B.x+(Math.random()-.5)*.6,B.y-.2,B.z+(Math.random()-.5)*.6,0,1,0,.45,.26,hex('#9ff0ff'),1,0);
     if(game.mode==='play'&&mi(B.i)>=L.fin){game.mode='bowl';bowlT=0;toast('Aim for the pins!',1.2);}
   }
-  var low=1e9;for(i=max(N[B.i].a,B.i-7);i<=min(N[B.i].b,B.i+7);i++)low=min(low,N[i].y);
-  var safe=game.mode==='play'&&B.y<low-.9&&deckBelow();
+  low=lowest();
+  safe=game.mode==='play'&&B.y<low-.9&&deckBelow(); /* it can land on a lower part of the track */
   if(game.mode==='play'&&B.y<low-3.5&&!safe)die();
-  if(game.mode==='dead'){deadT-=dt;if(deadT<.24)$('fade').style.opacity=1;if(deadT<=0){if(L.nodes[B.i].a)game.face=game.mainFace;place(game.spawnI);game.mode='play';camSnap();$('fade').style.opacity=0;}}
-  if(game.mode==='bowl'){bowlT+=dt;if(B.i>=L.pins.i-3)cam.frozen=true;if(!L.t2&&(B.i>=L.end-1||B.y<low-2||bowlT>6))L.t2=bowlT;if(L.t2&&bowlT>L.t2+.9)finish();}
+  if(game.mode==='dead')comeBack(dt);
+  if(game.mode==='bowl')bowl(dt,low);
   if(game.toastT>0&&(game.toastT-=dt)<=0)toast('');
-  for(i=dp.length-1;i>=0;i--){d=dp[i];d.t-=dt;if(d.t<=0){dp.splice(i,1);continue;}d.vy-=d.g*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;if(!d.r){d.vx*=1-dt;d.vz*=1-dt;d.vy=max(d.vy,-3.5);}}
+  moveDust(dt);
   camera(dt,low);
-  cam.mist=lerp(cam.mist,min(low,B.i>=0?N[B.i].y:0)-4,min(1,dt*1.5));
-  var p=clamp(mi(B.i)/L.fin,0,1);if(abs(p-shown)>.004){shown=p;var s='scaleX('+p+')';$('fill').style.webkitTransform=s;$('fill').style.transform=s;}
-  if(roll){var v=sqrt(B.vx*B.vx+B.vy*B.vy+B.vz*B.vz),on=B.ground>0&&(game.mode==='play'||game.mode==='bowl');var fe=L.seg[B.i]&&FEEL[L.seg[B.i].mat];
-    roll.g.gain.value=lerp(roll.g.gain.value,on?min(.34,v*.02)*(fe?fe.vol:1):0,.2);roll.f.frequency.value=(160+v*38)*(fe?fe.pitch:1);}
-  if(!calm&&game.mode==='play'&&B.ground>0&&L.seg[B.i]&&abs(B.vf)>3){i=L.seg[B.i].mat;
-    if(i==='ice'&&Math.random()<dt*22)dust(B.x+(Math.random()-.5)*.5,B.y-.4,B.z+(Math.random()-.5)*.5,(Math.random()-.5)*2,1.2,(Math.random()-.5)*2,.4,.13,WHITE,1,4);
-    if(i==='honey'&&Math.random()<dt*16)dust(B.x+(Math.random()-.5)*.7,B.y-.35,B.z+(Math.random()-.5)*.7,(Math.random()-.5)*1.5,2,(Math.random()-.5)*1.5,.4,.2,hex('#ffb300'),1,9);}
+  cam.mist=lerp(cam.mist,min(low,B.i>=0?L.nodes[B.i].y:0)-4,min(1,dt*1.5));
+  progress();
+  if(roll)rollSound();
+  if(!calm&&game.mode==='play'&&B.ground>0&&L.seg[B.i]&&abs(B.vf)>3)spray(dt,L.seg[B.i].mat);
+}
+
+/* title screen: things near the start move and the ball turns gently */
+function idle(dt){
+  game.clock+=dt;
+  L.objs.forEach(function(o){if(mi(o.i)<110)o.upd(game.clock,dt);});
+  spin(0,dt*.5*cos(game.clock*.7),0);
+}
+function rollOn(dt){
+  var K=ctl.keys,x=(K[39]||K[68]?1:0)-(K[37]||K[65]?1:0),y=(K[38]||K[87]||K[32]?1:0)-(K[40]||K[83]?1:0),n=max(1,Math.ceil(dt*110)),i;
+  if(!x&&!y)ctl.keyFace=game.face;else{ctl.pushL+=x*dt*24*ctl.keyFace;ctl.pushF+=y*dt*20*ctl.keyFace;}
+  if(y)ctl.flickDir=0;
+  for(i=0;i<n;i++)physics(dt/n);
+}
+
+/* everything the ball can touch without bumping into it */
+function pickUp(){
+  function close(k,r2){return Math.pow(k.x-B.x,2)+Math.pow(k.y-B.y,2)+Math.pow(k.z-B.z,2)<r2;}
+  function near(k){return abs(mi(k.i)-mi(B.i))<=5;}
+  L.coins.forEach(function(c){
+    if(!c.on||!near(c)||!close(c,1.1))return;
+    c.on=false;game.got++;sfx.coin(game.combo++);game.comboT=.9;burst(c.x,c.y,c.z,6,GOLD,3,1);wallet();
+  });
+  if(game.mode==='play')portals();
+  L.chests.forEach(function(c){
+    var x=c.M[12],y=c.M[13],z=c.M[14];if(!c.on||mi(c.i)!==mi(B.i)||!close({x:x,y:y,z:z},2.6))return;
+    c.on=false;game.got+=25;treasure++;sfx.win();burst(x,y+.7,z,45,GOLD,6,1);wallet();toast('Treasure! +25',1.4);
+  });
+  L.gems.forEach(function(c,i){
+    if(!c.on||!near(c)||!close(c,1.7))return;
+    c.on=false;gemBits|=1<<i;game.got+=5;sfx.gem();burst(c.x,c.y,c.z,18,hex('#ff66a8'),5,1);drawGems();wallet();toast('Gem!',.7);
+  });
+  L.checks.forEach(function(c,i){
+    if(i===curCheck||abs(B.i-c.i)>2||B.ground<=0)return;
+    curCheck=i;game.spawnI=c.i;
+    if(!c.on){c.on=true;sfx.check();toast('Checkpoint',.8);burst(B.x,B.y+1,B.z,20,hex('#25c26e'),5,0);}
+  });
+}
+
+/* height of the lowest track just around the ball */
+function lowest(){
+  var N=L.nodes,n=N[B.i],low=1e9,i;for(i=max(n.a,B.i-7);i<=min(n.b,B.i+7);i++)low=min(low,N[i].y);return low;
+}
+/* fallen: fade out, then back to the last checkpoint */
+function comeBack(dt){
+  deadT-=dt;if(deadT<.24)$('fade').style.opacity=1;
+  if(deadT>0)return;
+  if(L.nodes[B.i].a)game.face=game.mainFace;
+  place(game.spawnI);game.mode='play';camSnap();$('fade').style.opacity=0;
+}
+/* the lane is over .9s after the ball reaches the end, falls off or takes too long; L.t2 is when that happened */
+function bowl(dt,low){
+  bowlT+=dt;if(B.i>=L.pins.i-3)cam.frozen=true;
+  if(!L.t2&&(B.i>=L.end-1||B.y<low-2||bowlT>6))L.t2=bowlT;
+  if(L.t2&&bowlT>L.t2+.9)finish();
+}
+function progress(){
+  var p=clamp(mi(B.i)/L.fin,0,1),s='scaleX('+p+')';if(abs(p-shown)<=.004)return;
+  shown=p;$('fill').style.webkitTransform=s;$('fill').style.transform=s;
+}
+function rollSound(){
+  var v=sqrt(B.vx*B.vx+B.vy*B.vy+B.vz*B.vz),on=B.ground>0&&(game.mode==='play'||game.mode==='bowl'),fe=L.seg[B.i]&&FEEL[L.seg[B.i].mat];
+  roll.g.gain.value=lerp(roll.g.gain.value,on?min(.34,v*.02)*(fe?fe.vol:1):0,.2);
+  roll.f.frequency.value=(160+v*38)*(fe?fe.pitch:1);
+}
+/* ice chips and drops of honey */
+function spray(dt,mat){
+  function r(k){return (Math.random()-.5)*k;}
+  if(mat==='ice'&&Math.random()<dt*22)dust(B.x+r(.5),B.y-.4,B.z+r(.5),r(2),1.2,r(2),.4,.13,WHITE,1,4);
+  if(mat==='honey'&&Math.random()<dt*16)dust(B.x+r(.7),B.y-.35,B.z+r(.7),r(1.5),2,r(1.5),.4,.2,hex('#ffb300'),1,9);
 }

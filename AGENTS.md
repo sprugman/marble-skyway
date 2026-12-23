@@ -39,7 +39,7 @@ There is no CI. Nothing builds or tests the game unless you do.
 | `main`, `loop`, `flow`, `state` | Start-up, frame loop, what happens in a level, shared values |
 | `physics`, `camera`, `input` | Ball movement and collisions, the view, touch, mouse and keys |
 | `builder`, `pieces`, `plan` | Laying track, one function per kind of track, which level gets what |
-| `level`, `bake`, `paths` | Putting a level together, turning it into meshes, side quests and portals |
+| `level`, `bake`, `scenery`, `paths` | Putting a level together, turning it into meshes, trees and other fixed things, side quests and portals |
 | `objects`, `props` | Moving obstacles, crates and bowling pins |
 | `gl`, `mesh`, `matrix`, `render`, `models`, `themes`, `skins`, `particles` | Drawing |
 | `hud`, `ui`, `update`, `transfer`, `playtest`, `save`, `sound`, `version`, `util` | Everything around the game |
@@ -48,6 +48,7 @@ A level is a path of nodes one unit apart; segment `i` joins node `i` to `i+1`. 
 
 - **New kind of track:** a function in `PIECE` (`pieces.js`), its first level in `INTRO`, and a name in `NAMES` (`playtest.js`).
 - **New surface:** `FEEL` (`physics.js`), and its colours in `MIX` and `EDGE` (`bake.js`).
+- **New scenery:** a function in `SCENERY` (`scenery.js`), asked for with `b.bake.push({i:node, k:'name'})`.
 - **New ball:** the end of `SKINS` (`skins.js`).
 
 ## Tests and tools

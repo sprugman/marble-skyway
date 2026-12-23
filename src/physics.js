@@ -55,63 +55,116 @@ export function floorAt(x,y,z){
   for(i=0;i<L.objs.length;i++){s=L.objs[i];if(s.solid&&abs(s.i-B.i)<9)tryBox(s.M,s.x,s.y,s.hx,s.hz);}
   return M?{d:best,M:M}:null;
 }
-var airT=0;
+/* The ball's motion against the track under it, worked out once a step by heading(): f, r and up are the ways forward, right
+   and out of the surface, v the velocity relative to the surface, on whether it is touching */
+var go={on:false,f:null,r:null,up:null,v:[0,0,0]};
+
 export function physics(dt){
-  var N=L.nodes,i,o,pass,n,d,a;
+  var sg,mat,fe;
   game.clock+=dt;
-  for(i=0;i<L.objs.length;i++){o=L.objs[i];if(abs(mi(o.i)-mi(B.i))<75)o.upd(game.clock,dt);}
+  L.objs.forEach(function(o){if(abs(mi(o.i)-mi(B.i))<75)o.upd(game.clock,dt);});
   B.vy-=G*dt;B.x+=B.vx*dt;B.y+=B.vy*dt;B.z+=B.vz*dt;
   findNode();
   B.ground-=dt;B.stun-=dt;B.boost-=dt;
-  var sg=L.seg[B.i],mat=sg&&sg.lanes?sg.mat:'',fe=FEEL[mat];
-  for(pass=0;pass<4;pass++){ct.d=1e-4;ct.o=null;
+  sg=L.seg[B.i];mat=sg&&sg.lanes?sg.mat:'';fe=FEEL[mat]; /* the surface, for as long as this step lasts */
+  collide(sg,mat);
+  heading(sg,mat);
+  if(game.mode==='play'||game.mode==='bowl')steer(dt,mat,fe);
+  if(go.on)L.pads.forEach(pad);
+  if(go.on)rollAlong(dt,mat);
+  spin(B.w[0]*dt,B.w[1]*dt,B.w[2]*dt);
+  L.props.forEach(function(g){props(g,dt,game.clock);});
+}
+
+/* push the ball out of whatever it is deepest in, up to four times */
+function collide(sg,mat){
+  var pass,i,o,n;
+  for(pass=0;pass<4;pass++){
+    ct.d=1e-4;ct.o=null;
     eachSeg(2,3,track);
     for(i=0;i<L.objs.length;i++){o=L.objs[i];if(abs(o.i-B.i)<7)o.hit();}
-    if(ct.d<=1e-4)break;
+    if(ct.d<=1e-4)return;
     n=ct.n;B.x+=n[0]*ct.d;B.y+=n[1]*ct.d;B.z+=n[2]*ct.d;
-    d=(B.vx-ct.v[0])*n[0]+(B.vy-ct.v[1])*n[1]+(B.vz-ct.v[2])*n[2];
-    if(d<0){var hitV=-d,e=d<-3?ct.e:0;a=-(1+e)*d;if(ct.k)a=max(a,ct.k-d);B.vx+=n[0]*a;B.vy+=n[1]*a;B.vz+=n[2]*a;
-      if(ct.k){B.stun=max(B.stun,ct.k>4?.32:.16);ctl.pushL*=.3;}
-      if(ct.o&&ct.o.bump)ct.o.bump(hitV);else if(hitV>5)sfx.thud(hitV);}
-    if(n[1]>.55||mat==='loop'||mat==='pipe'&&n[1]>.2){B.ground=.07;B.n=mat==='rail'&&!ct.o?[sg.M[4],sg.M[5],sg.M[6]]:n.slice();B.gv=ct.v.slice();B.grip=!!(ct.o&&ct.o.solid&&!ct.o.slip);}
-  }
-  /* steering and rolling, relative to the direction of the track */
-  var A=N[B.i],Z=N[min(B.i+1,A.b)],t=clamp((B.x-A.x)*A.f[0]+(B.y-A.y)*A.f[1]+(B.z-A.z)*A.f[2],0,1),
-    f=norm([lerp(A.f[0],Z.f[0],t),lerp(A.f[1],Z.f[1],t),lerp(A.f[2],Z.f[2],t)]),on=B.ground>0,up=on?B.n:[0,1,0];
-  if(mat==='loop')f=[-sg.M[8],-sg.M[9],-sg.M[10]];
-  B.lat=(B.x-A.x)*A.r[0]+(B.y-A.y)*A.r[1]+(B.z-A.z)*A.r[2];
-  a=dot(f,up);f=norm([f[0]-up[0]*a,f[1]-up[1]*a,f[2]-up[2]*a]);var r=cross(f,up),g=on?B.gv:[0,0,0],
-    rx=B.vx-g[0],ry=B.vy-g[1],rz=B.vz-g[2],vf=rx*f[0]+ry*f[1]+rz*f[2],vl=rx*r[0]+ry*r[1]+rz*r[2];
-  /* Flicks add speed, the ball then coasts. Track curvature is mostly followed for you, and
-     slopes pull at 40% strength so a slow ball can still climb. */
-  var alive=game.mode==='play'||game.mode==='bowl',room,k;
-  if(alive){
-    k=min(1,dt*22);a=ctl.pushF*k;d=ctl.pushL*k;ctl.pushF-=a;ctl.pushL-=d;if(on&&fe){a*=fe.push;d*=fe.push;}if(on&&mat==='rail')d*=.3;
-    room=a>0?1:-1;a*=clamp((CRUISE-vf*room)/7,0,1);
-    if(ctl.flickDir*room<0){if(vf*ctl.flickDir<=0){a=0;ctl.pushF=0;}else if(abs(a)>abs(vf))a=-vf;}
-    if(!on)d*=.6;d=clamp(vl+d,-MAXL,MAXL)-vl;if((vl+d)*d<0||abs(vl)<=MAXL)vl+=d;else d=0;
-    vf+=a;
-    if(B.stun<=0){
-      if(on){k=mat==='loop'?1:.6;a+=G*f[1]*k*dt;d+=(mat==='pipe'?A.k*vf*vf*.45:G*r[1]*k+A.k*vf*vf*(fe?fe.turn:mat==='rail'?1:.93))*dt;}
-      if(on&&mat==='loop'&&abs(vf)<18)a+=(vf<0?-1:1)*60*dt; /* never drop anyone off the top */
-      k=on&&mat==='loop'?16:on&&mat==='pipe'?.55:on&&fe?fe.side:on?(B.grip?9:abs(vl)>4.5?4:2.8):.7;if(mat==='rail'&&on){k=5;d-=B.lat*14*dt;}d-=vl*min(1,k*dt);
-      if(game.mode==='bowl'){if(vf<18)a+=22*dt;}
-      else if(on&&B.boost<=0)a-=(vf>0?1:-1)*min(abs(vf),(fe?fe.drag:mat==='rail'?.35:1)*(.5+abs(vf)*.085+max(0,abs(vf)-CRUISE-1)*.8)*dt);
+    bounce(n);
+    if(n[1]>.55||mat==='loop'||mat==='pipe'&&n[1]>.2){ /* something to roll on, not a wall */
+      B.ground=.07;B.n=mat==='rail'&&!ct.o?[sg.M[4],sg.M[5],sg.M[6]]:n.slice();B.gv=ct.v.slice();B.grip=!!(ct.o&&ct.o.solid&&!ct.o.slip);
     }
-    if(on&&mat==='pebbles'&&(B.bump+=abs(vf)*dt)>.55){B.bump=0;k=min(1,abs(vf)/9);B.vy+=k*(.7+Math.random()*1.1);d+=(Math.random()-.5)*1.7*k;sfx.pebble(k);}
-    B.vx+=f[0]*a+r[0]*d;B.vy+=f[1]*a+r[1]*d;B.vz+=f[2]*a+r[2]*d;
   }
+}
+function bounce(n){
+  var d=(B.vx-ct.v[0])*n[0]+(B.vy-ct.v[1])*n[1]+(B.vz-ct.v[2])*n[2],a; /* speed away from the surface */
+  if(d>=0)return;
+  a=-(1+(d<-3?ct.e:0))*d;if(ct.k)a=max(a,ct.k-d);
+  B.vx+=n[0]*a;B.vy+=n[1]*a;B.vz+=n[2]*a;
+  if(ct.k){B.stun=max(B.stun,ct.k>4?.32:.16);ctl.pushL*=.3;} /* obstacles that kick */
+  if(ct.o&&ct.o.bump)ct.o.bump(-d);else if(-d>5)sfx.thud(-d);
+}
+
+function heading(sg,mat){
+  var N=L.nodes,A=N[B.i],Z=N[min(B.i+1,A.b)],t=clamp((B.x-A.x)*A.f[0]+(B.y-A.y)*A.f[1]+(B.z-A.z)*A.f[2],0,1),f,r,a,g,v=go.v,up;
+  go.on=B.ground>0;up=go.up=go.on?B.n:[0,1,0];
+  f=mat==='loop'?[-sg.M[8],-sg.M[9],-sg.M[10]]:norm([lerp(A.f[0],Z.f[0],t),lerp(A.f[1],Z.f[1],t),lerp(A.f[2],Z.f[2],t)]);
+  a=dot(f,up);f=go.f=norm([f[0]-up[0]*a,f[1]-up[1]*a,f[2]-up[2]*a]);r=go.r=cross(f,up); /* flat on the surface */
+  g=go.on?B.gv:[0,0,0];v[0]=B.vx-g[0];v[1]=B.vy-g[1];v[2]=B.vz-g[2];
+  B.lat=(B.x-A.x)*A.r[0]+(B.y-A.y)*A.r[1]+(B.z-A.z)*A.r[2];
+  B.vf=dot(v,f);B.vl=dot(v,r);
+}
+
+/* Flicks add speed, the ball then coasts. a and d are the speed to add forwards and sideways. */
+function steer(dt,mat,fe){
+  var on=go.on,f=go.f,r=go.r,vf=B.vf,vl=B.vl,k=min(1,dt*22),a=ctl.pushF*k,d=ctl.pushL*k,way=a>0?1:-1,bend,slope;
+  ctl.pushF-=a;ctl.pushL-=d; /* a flick is handed over within a few steps */
+  if(on&&fe){a*=fe.push;d*=fe.push;}
+  if(on&&mat==='rail')d*=.3;
+  a*=clamp((CRUISE-vf*way)/7,0,1);
+  if(ctl.flickDir*way<0){ /* a flick against the roll can stop the ball but not turn it back: that takes another flick */
+    if(vf*ctl.flickDir<=0){a=0;ctl.pushF=0;}else if(abs(a)>abs(vf))a=-vf;
+  }
+  if(!on)d*=.6;
+  d=clamp(vl+d,-MAXL,MAXL)-vl;if((vl+d)*d<0||abs(vl)<=MAXL)vl+=d;else d=0;
+  vf+=a;
+  if(B.stun<=0){
+    if(on){
+      /* slopes pull at part strength so a slow ball can still climb, and bends are mostly followed for you */
+      slope=mat==='loop'?1:.6;bend=L.nodes[B.i].k*vf*vf;
+      a+=G*f[1]*slope*dt;
+      d+=(mat==='pipe'?bend*.45:G*r[1]*slope+bend*(fe?fe.turn:mat==='rail'?1:.93))*dt;
+      if(mat==='loop'&&abs(vf)<18)a+=(vf<0?-1:1)*60*dt; /* never drop anyone off the top */
+      if(mat==='rail')d-=B.lat*14*dt; /* towards the middle */
+    }
+    d-=vl*min(1,sideGrip(mat,fe,vl)*dt);
+    if(game.mode==='bowl'){if(vf<18)a+=22*dt;}
+    else if(on&&B.boost<=0)a-=(vf>0?1:-1)*min(abs(vf),(fe?fe.drag:mat==='rail'?.35:1)*(.5+abs(vf)*.085+max(0,abs(vf)-CRUISE-1)*.8)*dt);
+  }
+  if(on&&mat==='pebbles'&&(B.bump+=abs(vf)*dt)>.55){ /* a little hop every half unit */
+    B.bump=0;k=min(1,abs(vf)/9);B.vy+=k*(.7+Math.random()*1.1);d+=(Math.random()-.5)*1.7*k;sfx.pebble(k);
+  }
+  B.vx+=f[0]*a+r[0]*d;B.vy+=f[1]*a+r[1]*d;B.vz+=f[2]*a+r[2]*d;
   B.vf=vf;B.vl=vl;
-  /* pads */
-  for(i=0;i<L.pads.length;i++){o=L.pads[i];if(!on)break;a=B.i-o.i;
-    a*=o.q;k=vf*o.q;if(k<.3)continue;
-    if(o.k){if((a===0||a===1)&&abs(B.lat)<2.8&&B.vy<o.up-4){B.vy=o.up;d=max(0,12.5-k)*o.q;B.vx+=f[0]*d;B.vz+=f[2]*d;B.ground=0;sfx.boing();burst(B.x,B.y-.3,B.z,10,hex('#ff2f87'),4,1);}}
-    else if(a>=0&&a<=3&&abs(B.lat)<1.9&&B.boost<.5){d=max(0,21-k)*o.q;B.vx+=f[0]*d;B.vy+=f[1]*d;B.vz+=f[2]*d;B.boost=1;sfx.boost();}}
-  /* roll without slipping */
-  if(on){var sp=[(up[1]*rz-up[2]*ry)/R,(up[2]*rx-up[0]*rz)/R,(up[0]*ry-up[1]*rx)/R];k=mat==='ice'?min(1,dt*1.6):1; /* on ice it skids */
-    B.w=[lerp(B.w[0],sp[0],k),lerp(B.w[1],sp[1],k),lerp(B.w[2],sp[2],k)];}
-  spin(B.w[0]*dt,B.w[1]*dt,B.w[2]*dt);
-  for(i=0;i<L.props.length;i++)props(L.props[i],dt,game.clock);
+}
+/* how fast sideways sliding dies away */
+function sideGrip(mat,fe,vl){
+  if(!go.on)return .7;
+  if(mat==='loop')return 16;
+  if(mat==='pipe')return .55;
+  if(mat==='rail')return 5;
+  if(fe)return fe.side;
+  return B.grip?9:abs(vl)>4.5?4:2.8; /* 9 on moving platforms */
+}
+
+/* bounce pads (p.k) throw the ball up, boost pads speed it along; p.q is the way they face */
+function pad(p){
+  var f=go.f,at=(B.i-p.i)*p.q,v=B.vf*p.q,d;
+  if(v<.3)return;
+  if(p.k){
+    if((at===0||at===1)&&abs(B.lat)<2.8&&B.vy<p.up-4){d=max(0,12.5-v)*p.q;B.vy=p.up;B.vx+=f[0]*d;B.vz+=f[2]*d;B.ground=0;sfx.boing();burst(B.x,B.y-.3,B.z,10,hex('#ff2f87'),4,1);}
+  }else if(at>=0&&at<=3&&abs(B.lat)<1.9&&B.boost<.5){d=max(0,21-v)*p.q;B.vx+=f[0]*d;B.vy+=f[1]*d;B.vz+=f[2]*d;B.boost=1;sfx.boost();}
+}
+
+/* turn the ball as fast as it rolls; on ice it skids and catches up slowly */
+function rollAlong(dt,mat){
+  var s=cross(go.up,go.v),k=mat==='ice'?min(1,dt*1.6):1;
+  B.w=[lerp(B.w[0],s[0]/R,k),lerp(B.w[1],s[1]/R,k),lerp(B.w[2],s[2]/R,k)];
 }
 export function spin(x,y,z){var a=sqrt(x*x+y*y+z*z);if(a<1e-6)return;var s=sin(a/2)/a,c=cos(a/2),q=B.q;x*=s;y*=s;z*=s;
   var X=c*q[0]+x*q[3]+y*q[2]-z*q[1],Y=c*q[1]+y*q[3]+z*q[0]-x*q[2],Z=c*q[2]+z*q[3]+x*q[1]-y*q[0],W=c*q[3]-x*q[0]-y*q[1]-z*q[2],l=sqrt(X*X+Y*Y+Z*Z+W*W);B.q=[X/l,Y/l,Z/l,W/l];}
