@@ -160,7 +160,7 @@ function shade(c,k){return [c[0]*k,c[1]*k,c[2]*k];}
 var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- saved progress ---------- */
-var VERSION=7; /* shown on the title and pause screens: raise it with every update */
+var VERSION=8; /* shown on the title and pause screens: raise it with every update */
 [].forEach.call(document.querySelectorAll('.ver'),function(e){e.innerHTML='<span>Version '+VERSION+'</span><button class="pill upd">Update</button>';});
 var KEY='marble-skyway-1',save={max:1,cur:1,coins:0,own:[0],skin:0,gems:{},mute:false};
 try{var old=JSON.parse(localStorage.getItem(KEY));if(old)for(var k0 in save)if(old[k0]!==undefined)save[k0]=old[k0];}catch(e){}
@@ -681,7 +681,14 @@ function log(b,i,w){return {i:i,M:b.nodes[i].M,solid:true,slip:true,x:0,y:0,hx:.
 function prop(x,y,z){return {x:x,y:y,z:z,x0:x,vx:0,vy:0,vz:0,ax:0,az:0,on:false,wait:0,t:0};}
 function rack(b,i,kind){var g={i:i,M:b.nodes[i].M,kind:kind,list:[],w:kind==='pin'?4:3,half:kind==='pin'?.36:.46,off:0,hit:false,down:0};b.props.push(g);return g;}
 function knock(g,p,vx,vy,vz){if(p.on)return;p.on=true;p.vx=vx;p.vy=vy;p.vz=vz;p.ax=clamp(vz*1.1,-14,14);p.az=clamp(-vx*1.1,-14,14);g.down++;g.hit=true;
-  if(g.kind==='pin')sfx.pin();else sfx.crate();}
+  if(g.kind==='pin'){var v=sqrt(vx*vx+vz*vz);p.dir=Math.atan2(vx,vz);p.th=.05;p.om=clamp(v*.9,2.5,10)+Math.random()*2;sfx.pin();}else sfx.crate();}
+/* A knocked pin tumbles end over end in the direction it was hit. On the ground its weight tips it over, so it comes to rest on its side. */
+function tumble(g,p,dt){
+  p.th+=p.om*dt;var s=sin(p.th),c=cos(p.th),h=.8*abs(c)+.34*abs(s);
+  if(p.y>h||p.y<-1||abs(p.x)>g.w||abs(p.z)>10)return;
+  p.y=h;if(p.vy<0){if(p.vy<-2){p.vy*=-.3;p.vx*=.8;p.vz*=.8;p.om*=.6;}else p.vy=0;}
+  p.om+=((abs(s)<.2?(p.om<0?-.2:.2)*(s*p.om*c<0?0:1)+s*c:s*c)*110-p.om*9)*dt;p.vx*=1-6*dt;p.vz*=1-6*dt;
+}
 function props(g,dt,t){
   if(abs(mi(g.i)-mi(B.i))>26)return;
   var M=g.M,a,b,i,j,p,q,dx=B.x-M[12],dy=B.y-M[13],dz=B.z-M[14],
@@ -696,7 +703,8 @@ function props(g,dt,t){
         knock(g,p,vx*.75+a*sp*.55,2+sp*.22+Math.random()*2,vz*.8+b*sp*.4);
         var k=g.kind==='pin'?.985:.97;B.vx*=k;B.vz*=k;}
     }else if(p.t<4){p.t+=dt;p.vy-=G*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;
-      if(p.y<g.half&&p.y>-1&&abs(p.x)<g.w&&abs(p.z)<10&&p.vy<0){p.y=g.half;p.vy*=-.35;p.vx*=.8;p.vz*=.8;p.ax*=.7;p.az*=.7;}
+      if(g.kind==='pin')tumble(g,p,dt);
+      else if(p.y<g.half&&p.y>-1&&abs(p.x)<g.w&&abs(p.z)<10&&p.vy<0){p.y=g.half;p.vy*=-.35;p.vx*=.8;p.vz*=.8;p.ax*=.7;p.az*=.7;}
       sp=sqrt(p.vx*p.vx+p.vz*p.vz);
       for(j=0;j<l.length;j++){q=l[j];if(q.on||q===p)continue;a=q.x-p.x;b=q.z-p.z;c=q.y-p.y;d=sqrt(a*a+b*b);
         if(sp>1.5&&d<g.half*2+.12&&abs(c)<1.1&&d>.01){a/=d;b/=d;knock(g,q,a*sp*.75+p.vx*.1,1.5+Math.random()*2,b*sp*.75+p.vz*.1);p.vx*=.72;p.vz*=.72;}
@@ -1085,7 +1093,7 @@ function render(){
   for(i=0;i<L.objs.length;i++){k=L.objs[i];if(abs(mi(k.i)-mi(B.i))<75&&seen(k.M[12],k.M[13]+2,k.M[14],k.rad||8))k.draw();}
   for(i=0;i<L.checks.length;i++){k=L.checks[i];M=L.nodes[k.i].M;if(!k.hide&&seen(M[12],M[13],M[14],5)){draw(k.on?MD.flag1:MD.flag0,mul(M,mul(trans(-2.85,2.2,0),rot(1,.25*sin(clock*3)))));draw(k.on?MD.flag1:MD.flag0,mul(M,mul(trans(2.85,2.2,0),rot(1,PI+.25*sin(clock*3+1)))));}}
   for(i=0;i<L.props.length;i++){k=L.props[i];if(abs(mi(k.i)-mi(B.i))>75||!seen(k.M[12],k.M[13],k.M[14],14))continue;
-    k.list.forEach(function(p){if(p.t<4&&p.y>-20){M=mul(k.M,trans(p.x,p.y,p.z));if(p.on)M=mul(M,mul(rot(0,p.ax*min(p.t,1.2)),rot(2,p.az*min(p.t,1.2))));draw(MD[k.kind],M);}});}
+    k.list.forEach(function(p){if(p.t<4&&p.y>-20){M=mul(k.M,trans(p.x,p.y,p.z));if(p.on)M=mul(M,k.kind==='pin'?mul(rot(1,p.dir),rot(0,p.th)):mul(rot(0,p.ax*min(p.t,1.2)),rot(2,p.az*min(p.t,1.2))));draw(MD[k.kind],M);}});}
   var c=cos(clock*3),n=sin(clock*3);
   for(i=0;i<L.coins.length;i++){k=L.coins[i];if(k.on&&abs(mi(k.i)-mi(B.i))<55&&seen(k.x,k.y,k.z,.6))draw(MD.coin,[c,0,-n,0,0,1,0,0,n,0,c,0,k.x,k.y,k.z,1]);}
   for(i=0;i<3;i++){k=L.gems[i];if(k.on&&seen(k.x,k.y,k.z,.8))draw(MD.gem,[c,0,-n,0,0,1,0,0,n,0,c,0,k.x,k.y+.12*sin(clock*2.5),k.z,1]);}
