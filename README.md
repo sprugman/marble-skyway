@@ -30,3 +30,5 @@ Everything is in the `<script>` in `index.html`, in this order:
 | `step`, `camera`, `render` | Game flow, camera and drawing |
 
 To add a kind of track, write a function in `PIECE`, then give it a first level in `INTRO`.
+
+Raise `VERSION` near the top of the script with every update. It shows in the corner of the title and pause screens, so you can tell which version a device has loaded.

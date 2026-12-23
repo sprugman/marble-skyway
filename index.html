@@ -49,6 +49,7 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
 #skin{display:inline-block;background:#fff;border-radius:16px;padding:6px 18px;margin-bottom:14px}
 #hint{display:table;margin:16px auto 0;padding:5px 16px;border-radius:14px;background:rgba(18,48,92,.82);color:#fff;font-size:17px}
 
+.ver{position:absolute;right:14px;bottom:10px;color:#fff;font-size:15px;text-shadow:0 1px 3px #12305c,0 0 2px #12305c}
 .card{position:absolute;top:50%;left:50%;width:360px;max-width:92%;max-height:92%;overflow:auto;-webkit-overflow-scrolling:touch;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);background:#fff;border-radius:28px;padding:26px 24px 28px;text-align:center;box-shadow:0 10px 0 rgba(18,48,92,.35)}
 .card h2{margin:0 0 6px;font-size:34px;line-height:1.1}
 .card p{margin:8px 0;font-size:18px}
@@ -95,6 +96,7 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
     <button id="play" class="big">Play</button>
     <p id="hint">Flick any direction to roll that way</p>
   </div>
+  <div class="ver"></div>
 </div>
 
 <div id="done" class="layer" hidden>
@@ -115,6 +117,7 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
     <button id="restart" class="pill">Restart level</button>
     <button id="quit" class="pill">Menu</button>
   </div>
+  <div class="ver"></div>
 </div>
 
 <div id="list" class="layer" hidden>
@@ -153,6 +156,8 @@ function shade(c,k){return [c[0]*k,c[1]*k,c[2]*k];}
 var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- saved progress ---------- */
+var VERSION=3; /* shown on the title and pause screens: raise it with every update */
+[].forEach.call(document.querySelectorAll('.ver'),function(e){e.textContent='Version '+VERSION;});
 var KEY='marble-skyway-1',save={max:1,cur:1,coins:0,own:[0],skin:0,gems:{},mute:false};
 try{var old=JSON.parse(localStorage.getItem(KEY));if(old)for(var k0 in save)if(old[k0]!==undefined)save[k0]=old[k0];}catch(e){}
 function store(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}}
