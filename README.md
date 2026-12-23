@@ -26,6 +26,7 @@ Everything is in the `<script>` in `index.html`, in this order:
 | `Builder`, `PIECE` | How track is laid, and one function per kind of track |
 | `INTRO`, `PLAN`, `planFor` | When each idea first appears, hand-planned levels 1-6, and the generator for the rest |
 | `sidePaths`, `warpPaths` | Side quests and portal bonus worlds |
+| `FEEL` | How slippery, sticky or bumpy each surface is |
 | `physics` | Ball movement and collisions |
 | `step`, `camera`, `render` | Game flow, camera and drawing |
 
