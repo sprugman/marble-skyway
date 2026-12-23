@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marble Skyway</title>
+<meta name="claude:search" content="Marble Skyway is a 3D rolling ball obstacle game. The player flicks the screen to roll and steer a ball along bright tracks floating in the clouds, with loops, half-pipes, corkscrews and ice, dodging hammers, sweepers and gaps, collecting coins and gems, then bowling into ten pins at the finish. Later levels add side paths with treasure chests and portals to bonus worlds. Coins unlock new balls. A casual arcade platformer in the style of Going Balls, playable by touch or keyboard.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Marble Skyway">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
+<style>
+/*CSS*/</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" class="layer">
+  <div id="wallet"><span class="coin"></span><span id="coins">0</span></div>
+  <div id="prog" hidden><div id="bar"><div id="fill"></div></div><span id="gems"></span></div>
+  <div id="tools">
+    <button id="mute" class="round" aria-label="Sound on or off"><svg viewBox="0 0 28 28" fill="none" stroke="#12305c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11v6h4l6 5V6l-6 5z" fill="#12305c"/><path id="waves" d="M18.500 10.500a5 5 0 0 1 0 7M21.500 7a10 10 0 0 1 0 14"/><path id="cross" d="M19 11l6 6M25 11l-6 6"/></svg></button>
+    <button id="home" class="round" aria-label="Back to menu" hidden><svg viewBox="0 0 28 28"><path d="M8 6h4v16H8zM16 6h4v16h-4z" fill="#12305c"/></svg></button>
+  </div>
+  <div id="toast" aria-live="polite"></div>
+</div>
+
+<div id="menu" class="layer">
+  <h1><span id="logo" class="hit">Marble Skyway</span></h1>
+  <div id="where"><button id="levels" class="pill">Level 1</button></div>
+  <div id="pick">
+    <button id="prev" class="round" aria-label="Previous ball"><svg viewBox="0 0 28 28"><path d="M17 6l-8 8 8 8" fill="none" stroke="#12305c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button id="next" class="round" aria-label="Next ball"><svg viewBox="0 0 28 28"><path d="M11 6l8 8-8 8" fill="none" stroke="#12305c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div id="foot">
+    <div id="skin">Beach ball</div><br>
+    <button id="play" class="big">Play</button>
+    <p id="hint">Flick any direction to roll that way</p>
+  </div>
+  <div class="ver"></div>
+  <button id="mOpen" class="pill">Move progress</button>
+</div>
+
+<div id="done" class="layer" hidden>
+  <div class="card hit">
+    <h2 id="dTitle">Strike!</h2>
+    <p id="dPins"></p>
+    <div id="dGems"></div>
+    <div id="got"></div>
+    <button id="go" class="big">Next level</button>
+    <button id="again" class="pill">Play again</button>
+  </div>
+</div>
+
+<div id="pause" class="layer" hidden>
+  <div class="card hit">
+    <h2>Paused</h2>
+    <button id="resume" class="big">Keep rolling</button>
+    <button id="restart" class="pill">Restart level</button>
+    <button id="quit" class="pill">Menu</button>
+  </div>
+  <div class="ver"></div>
+</div>
+
+<div id="move" class="layer" hidden>
+  <div class="card hit">
+    <h2>Move progress</h2>
+    <p>This game has <span id="mHave"></span>.</p>
+    <p id="mSay" role="status"></p>
+    <button id="mCopy" class="pill">Copy progress</button>
+    <button id="mPaste" class="pill">Paste progress</button>
+    <input id="mBox" type="text" placeholder="Or paste the code here" aria-label="Progress code" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+    <button id="mClose" class="big">Done</button>
+  </div>
+</div>
+
+<div id="list" class="layer" hidden>
+  <div class="card hit">
+    <h2>Levels</h2>
+    <div id="grid"></div>
+    <button id="close" class="big">Done</button>
+  </div>
+</div>
+
+<div id="test" class="layer" hidden>
+  <div class="card hit">
+    <h2>Playtest</h2>
+    <div id="tNum">Level 1</div>
+    <div id="tStep"><button data-d="-10">-10</button><button data-d="-1">-1</button><button data-d="1">+1</button><button data-d="10">+10</button></div>
+    <p id="tInfo"></p>
+    <button id="tGo" class="big">Jump there</button>
+    <button id="tClose" class="pill">Close</button>
+  </div>
+</div>
+
+<div id="fade"></div>
+
+<script>/*JS*/</script>
+</body>
+</html>

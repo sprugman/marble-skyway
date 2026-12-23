@@ -2,7 +2,7 @@
 
 A 3D rolling-ball obstacle game for phones, tablets and desktop browsers, in the style of Going Balls.
 
-`apple-touch-icon.png` is the Home Screen and browser tab icon. The whole game is one file, `index.html`: plain JavaScript (ES5) and WebGL 1, with no libraries and no build step.
+`apple-touch-icon.png` is the Home Screen and browser tab icon. Players get a single file, `index.html`, built from `src/`: plain JavaScript (ES5) and WebGL 1, with no libraries.
 
 ## Run it
 
@@ -16,22 +16,24 @@ Open `index.html` in a browser. To try it on a phone or tablet on the same Wi-Fi
 - Flick against the direction of travel to brake. Flick again to reverse.
 - Arrow keys or WASD also work. Esc or P pauses.
 
-## Finding your way around the code
+## Changing it
 
-Everything is in the `<script>` in `index.html`, in this order:
+You need [Node.js](https://nodejs.org). Once, to set up:
 
-| Section | What it holds |
-|---|---|
-| `THEMES`, `models`, `SKINS` | Colour worlds, 3D models, ball designs |
-| `Builder`, `PIECE` | How track is laid, and one function per kind of track |
-| `INTRO`, `PLAN`, `planFor` | When each idea first appears, hand-planned levels 1-6, and the generator for the rest |
-| `sidePaths`, `warpPaths` | Side quests and portal bonus worlds |
-| `FEEL` | How slippery, sticky or bumpy each surface is |
-| `physics` | Ball movement and collisions |
-| `step`, `camera`, `render` | Game flow, camera and drawing |
+    npm install
+    npx playwright install chromium
 
-To add a kind of track, write a function in `PIECE`, then give it a first level in `INTRO`.
+Then edit the files in `src/`, raise the number in `src/version.js`, and:
 
-Raise `VERSION` near the top of the script with every update. It shows in the corner of the title and pause screens, so you can tell which version a device has loaded. The Update button beside it compares that number with the live site and reloads if the site is newer, so an update without a raised number won't be picked up.
+    npm run build
+    npm test
+
+Commit `src/` and the built `index.html` together. GitHub Pages serves `index.html` as it is, so nothing is built on GitHub. `npm run check` tells you if you forgot to build or to raise the version.
+
+The version shows in the corner of the title and pause screens. The Update button beside it compares that number with the live site and reloads if the site is newer, so an update without a raised number won't be picked up.
+
+`AGENTS.md` has a map of the code, the design decisions so far, and the rules that keep saved progress safe.
+
+## Saved progress
 
 Progress is saved on the device, separately for each Home Screen icon and browser. **Move progress** on the title screen copies it as a short code to paste into another copy of the game. Pasting keeps the better of the two saves.
