@@ -158,7 +158,7 @@ function shade(c,k){return [c[0]*k,c[1]*k,c[2]*k];}
 var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- saved progress ---------- */
-var VERSION=5; /* shown on the title and pause screens: raise it with every update */
+var VERSION=6; /* shown on the title and pause screens: raise it with every update */
 [].forEach.call(document.querySelectorAll('.ver'),function(e){e.innerHTML='<span>Version '+VERSION+'</span><button class="pill upd">Update</button>';});
 var KEY='marble-skyway-1',save={max:1,cur:1,coins:0,own:[0],skin:0,gems:{},mute:false};
 try{var old=JSON.parse(localStorage.getItem(KEY));if(old)for(var k0 in save)if(old[k0]!==undefined)save[k0]=old[k0];}catch(e){}
@@ -350,7 +350,7 @@ var SKINS=[
    function seg(ax,ay,bx,by){var ex=bx-ax,ey=by-ay,t=clamp(((x-ax)*ex+(v-ay)*ey)/(ex*ex+ey*ey),0,1);return sqrt(Math.pow(x-ax-ex*t,2)+Math.pow(v-ay-ey*t,2));}
    function ring(cx){return abs(sqrt(Math.pow(x-cx,2)+Math.pow(v+.09,2))-.13);}
    d=min(seg(-.57,-.22,-.4,.27),seg(-.23,-.22,-.4,.27),seg(-.5,-.05,-.3,-.05),ring(.02),seg(.15,-.22,.15,.27),ring(.4),seg(.53,-.22,.53,.04));
-   return d<.05?C.w:a>.86?C.y:a>.76?C.w:d<.085?hex('#5b1fa8'):hex('#a04df0');}}
+   return d<.05?C.w:a>.8?hex('#ff5fb0'):a>.73?C.w:d<.085?hex('#1748b0'):hex('#2f8bff');}}
 ];
 SKINS.forEach(function(k,i){if(!k.c&&save.own.indexOf(i)<0)save.own.push(i);});
 var skinTex=[];
