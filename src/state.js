@@ -1,13 +1,13 @@
 /* Values that more than one file changes. A file can read what it imports from another file but not
    assign to it, so anything written in several places lives on one of these objects. */
 import {save} from './save.js';
-import {THEMES} from './themes.js';
+import {themeFor} from './themes.js';
 
 export var game={
   mode:'title', /* title, play, bowl (rolling at the pins), dead (falling), done */
   paused:false,
   clock:0,
-  theme:THEMES[0], /* colours of the level's main path; theme() gives the ones where the ball is */
+  theme:themeFor(1), /* colours of the level's main path; theme() gives the ones where the ball is */
   face:1, /* 1 when the view looks towards the finish, -1 towards the start */
   mainFace:1, /* the same, kept from the main path while on a side path */
   spawnI:0, /* node to come back to after a fall */

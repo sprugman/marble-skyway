@@ -3,7 +3,8 @@ import {game} from './state.js';
 import {min,sqrt,clamp} from './util.js';
 import {gl} from './gl.js';
 import {at,dot,norm,cross,mul,trans,rot} from './matrix.js';
-import {THEMES} from './themes.js';
+import {themeFor} from './themes.js';
+import {prepare} from './backdrop.js';
 import {models} from './models.js';
 import {rng,Builder} from './builder.js';
 import {PIECE} from './pieces.js';
@@ -17,7 +18,7 @@ export var L=null; /* current level */
 export function theme(){return L.nodes[B.i].th||game.theme;}
 export function makeLevel(num){
   var r=rng(num*13+5),salt=0,b,ends,gems;
-  game.theme=THEMES[(num-1)%THEMES.length];models();
+  game.theme=themeFor(num);models();
   if(L)L.chunks.forEach(function(c){gl.deleteBuffer(c.b);});
   /* if the track runs into itself, lay it again with other random turns */
   do{b=new Builder(num,salt);ends=layTrack(b,num);}while(selfHit(b)&&++salt<8);
@@ -27,6 +28,7 @@ export function makeLevel(num){
   L.seg.forEach(collisionBoxes);
   bakeTrack(b);
   decorate(r);
+  prepare(L.portals.filter(function(p){return !p.exit;}).map(function(p){return L.nodes[p.to].th;}).concat(game.theme));
 }
 
 var LOOKS=['check','stripes','rows','chev','diag'];
@@ -71,9 +73,10 @@ function collisionBoxes(s,i){
   });
 }
 
-/* clouds and balloons on both sides of the main path and the bonus worlds, kept clear of the track */
+/* clouds, balloons or whatever this world has instead, on both sides of the main path and the bonus worlds, kept clear of the track */
 function decorate(r){
   var end=L.end,i,n,over,balloon,side,dist,x,z;
+  function pick(th){var l=balloon?th.near.high:th.near.low;return l[Math.floor(r()*l.length)];}
   /* no node from a to b, looking at every third, is within sqrt(d2) */
   function clear(a,b,x,z,d2){for(var j=a;j<=b;j+=3)if(Math.pow(L.nodes[j].x-x,2)+Math.pow(L.nodes[j].z-z,2)<d2)return false;return true;}
   for(i=-10;i<end+60;i+=6){
@@ -81,7 +84,7 @@ function decorate(r){
     balloon=(i+10)%42===12;side=r()<.5?-1:1;dist=balloon?15+r()*16:16+r()*46;
     x=n.x+n.f[0]*over+n.r[0]*side*dist;z=n.z+n.f[2]*over+n.r[2]*side*dist;
     if(clear(0,L.nodes.length-1,x,z,balloon?121:196))
-      L.deco.push({m:balloon?'balloon'+Math.floor(r()*3):'cloud',x:x,y:n.y+(balloon?-3+r()*9:-19+r()*17),z:z,a:r()*6,s:balloon?1:.8+r()*1.3,p:r()*6});
+      L.deco.push({m:pick(game.theme),x:x,y:n.y+(balloon?-3+r()*9:-19+r()*17),z:z,a:r()*6,s:balloon?1:.8+r()*1.3,p:r()*6});
   }
   L.portals.forEach(function(p){
     if(p.exit)return;
@@ -90,7 +93,7 @@ function decorate(r){
       n=L.nodes[min(i,b)];over=i-min(i,b);side=r()<.5?-1:1;dist=17+r()*34;balloon=i%20===0;
       x=n.x+n.f[0]*over+n.r[0]*side*dist;z=n.z+n.f[2]*over+n.r[2]*side*dist;
       if(clear(a,b,x,z,190))
-        L.deco.push({m:balloon?'balloon'+Math.floor(r()*3):'cloud',x:x,y:n.y+(balloon?r()*7-1:r()*15-16),z:z,a:r()*6,s:balloon?1:.8+r()*1.2,p:r()*6});
+        L.deco.push({m:pick(L.nodes[a].th),x:x,y:n.y+(balloon?r()*7-1:r()*15-16),z:z,a:r()*6,s:balloon?1:.8+r()*1.2,p:r()*6});
     }
   });
 }

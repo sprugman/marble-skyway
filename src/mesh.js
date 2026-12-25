@@ -10,10 +10,11 @@ export function Mesh(){this.v=[];this.m=null;}
 Mesh.prototype={
   /* corners counter-clockwise; n = one normal, or four; glow 0..1 skips lighting */
   quad:function(a,b,c,d,col,glow,n){
-    var P=[a,b,c,d],i,p,q,m=this.m,flat=n&&n.length===3;
+    var P=[a,b,c,d],i,p,q,m=this.m,flat=n&&n.length===3,U,V,Z;
+    if(m){U=1/(m[0]*m[0]+m[1]*m[1]+m[2]*m[2]);V=1/(m[4]*m[4]+m[5]*m[5]+m[6]*m[6]);Z=1/(m[8]*m[8]+m[9]*m[9]+m[10]*m[10]);} /* so that stretching bends normals the right way */
     if(!n){n=norm(cross([c[0]-a[0],c[1]-a[1],c[2]-a[2]],[d[0]-b[0],d[1]-b[1],d[2]-b[2]]));flat=true;}
     for(i=0;i<4;i++){p=P[i];q=flat?n:n[i];
-      if(m){p=at(m,p[0],p[1],p[2]);q=[m[0]*q[0]+m[4]*q[1]+m[8]*q[2],m[1]*q[0]+m[5]*q[1]+m[9]*q[2],m[2]*q[0]+m[6]*q[1]+m[10]*q[2]];}
+      if(m){p=at(m,p[0],p[1],p[2]);q=norm([m[0]*q[0]*U+m[4]*q[1]*V+m[8]*q[2]*Z,m[1]*q[0]*U+m[5]*q[1]*V+m[9]*q[2]*Z,m[2]*q[0]*U+m[6]*q[1]*V+m[10]*q[2]*Z]);}
       this.v.push(p[0],p[1],p[2],q[0],q[1],q[2],col[0],col[1],col[2],glow||0);}
   },
   box:function(x,y,z,hx,hy,hz,col,glow){
@@ -44,6 +45,7 @@ Mesh.prototype={
       u[o+16]=clamp(s[k+6],0,1)*255;u[o+17]=clamp(s[k+7],0,1)*255;u[o+18]=clamp(s[k+8],0,1)*255;u[o+19]=s[k+9]*255;
       for(r=0;r<3;r++){lo[r]=min(lo[r],s[k+r]);hi[r]=max(hi[r],s[k+r]);}}
     var buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,f,gl.STATIC_DRAW);
+    if(n/4>MAXQ)console.warn('A mesh has '+n/4+' quads; only '+MAXQ+' are drawn');
     this.v=null;
     return {b:buf,n:min(n/4,MAXQ)*6,x:(lo[0]+hi[0])/2,y:(lo[1]+hi[1])/2,z:(lo[2]+hi[2])/2,
       r:sqrt(Math.pow(hi[0]-lo[0],2)+Math.pow(hi[1]-lo[1],2)+Math.pow(hi[2]-lo[2],2))/2};

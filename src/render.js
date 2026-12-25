@@ -11,6 +11,7 @@ import {ballBuf,ballIx,SKINS,skinTexture,ballN,fullBuf,flatBuf} from './skins.js
 import {R} from './builder.js';
 import {mi} from './paths.js';
 import {theme,L} from './level.js';
+import {eachPart} from './backdrop.js';
 import {B,floorAt} from './physics.js';
 import {dp,dF,dU,dBuf} from './particles.js';
 
@@ -20,7 +21,8 @@ export function draw(m,M){
   if(m!==cur){gl.bindBuffer(gl.ARRAY_BUFFER,m.b);gl.vertexAttribPointer(pWorld.a.p,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(pWorld.a.n,3,gl.BYTE,true,20,12);gl.vertexAttribPointer(pWorld.a.c,4,gl.UNSIGNED_BYTE,true,20,16);cur=m;}
   gl.uniformMatrix4fv(pWorld.u.m,false,M);gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0);stats.d++;stats.q+=m.n/3;
 }
-export function seen(x,y,z,r){var w=VP[3]*x+VP[7]*y+VP[11]*z+VP[15];if(w<-r||w>165+r)return false;
+var FAR=235; /* how far you can see the track */
+export function seen(x,y,z,r){var w=VP[3]*x+VP[7]*y+VP[11]*z+VP[15];if(w<-r||w>FAR+r)return false;
   return abs(VP[0]*x+VP[4]*y+VP[8]*z+VP[12])<w+r*sqrt(PX*PX+1)&&abs(VP[1]*x+VP[5]*y+VP[9]*z+VP[13])<w+r*sqrt(PY*PY+1);}
 function attribs(list){for(var i=0;i<5;i++)if(list.indexOf(i)>=0)gl.enableVertexAttribArray(i);else gl.disableVertexAttribArray(i);}
 function vals(o){return Object.keys(o).map(function(k){return o[k];});}
@@ -36,16 +38,20 @@ export function render(){
   stats.d=stats.q=0;blobs=[];cur=null;
   gl.viewport(0,0,cv.width,cv.height);gl.clearColor(T.fog[0],T.fog[1],T.fog[2],1);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.CULL_FACE);gl.disable(gl.BLEND);
+  gl.depthRange(0,.9); /* the backdrop has the last tenth of the depth, so it is always behind */
   drawBall(T);
   drawWorld(T);
+  gl.depthRange(.9,1);
+  drawBackdrop(T);
   drawSky(T); /* after the solid things, so only the gaps between them cost anything */
+  gl.depthRange(0,.9);
   drawShadows();
   if(dp.length)drawDust();
 }
 
 function setView(){
   var asp=W/H,rush=calm?0:clamp((sqrt(B.vx*B.vx+B.vz*B.vz)-13)/9,0,1)*.07, /* the view widens at speed */
-    shake=calm?0:cam.shake*sin(game.clock*60)*.5,zNear=.25,zFar=260,e=cam.eye,l=cam.look;
+    shake=calm?0:cam.shake*sin(game.clock*60)*.5,zNear=.25,zFar=300,e=cam.eye,l=cam.look;
   tan=(asp>=1?.56:min(.95,.43/asp))+rush;PY=1/tan;PX=PY/asp;
   eye=[e[0]+shake,e[1]+shake*.6,e[2]];
   fwd=norm([l[0]-e[0],l[1]-e[1],l[2]-e[2]]);right=norm([-fwd[2],0,fwd[0]]);up=cross(right,fwd);
@@ -73,7 +79,7 @@ function drawWorld(T){
   var u=pWorld.u,t=game.clock,c=cos(t*3),n=sin(t*3);
   function spinning(x,y,z){return [c,0,-n,0,0,1,0,0,n,0,c,0,x,y,z,1];}
   use(pWorld);attribs(vals(pWorld.a));gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,quadIx);
-  gl.uniformMatrix4fv(u.vp,false,VP);gl.uniform3fv(u.eye,eye);gl.uniform3fv(u.fog,T.fog);gl.uniform1f(u.mist,cam.mist);gl.uniform3fv(u.sun,SUN);gl.uniform3fv(u.sunC,T.sun);gl.uniform3fv(u.amb,T.amb);
+  gl.uniformMatrix4fv(u.vp,false,VP);gl.uniform3fv(u.eye,eye);gl.uniform3fv(u.fog,T.fade);gl.uniform1f(u.mist,cam.mist);gl.uniform3fv(u.low,T.low);gl.uniform3f(u.haze,65,FAR-15,0);gl.uniform3fv(u.sun,SUN);gl.uniform3fv(u.sunC,T.sun);gl.uniform3fv(u.amb,T.amb);
   L.chunks.forEach(function(k){if(seen(k.x,k.y,k.z,k.r))draw(k,ID);});
   L.objs.forEach(function(o){if(near(o.i,74)&&seen(o.M[12],o.M[13]+2,o.M[14],o.rad||8))o.draw();});
   L.checks.forEach(function(k){
@@ -90,8 +96,19 @@ function drawWorld(T){
   });
   L.chests.forEach(function(k){if(near(k.i,74)&&seenM(k.M,1.5))draw(k.on?MD.chest0:MD.chest1,k.M);});
   L.deco.forEach(function(k){ /* clouds and balloons bob */
-    var s=k.s,a=cos(k.a)*s,b=sin(k.a)*s;
+    var d=T.near.clear?clamp((130-sqrt(Math.pow(k.x-eye[0],2)+Math.pow(k.z-eye[2],2)))/45,0,1):1,s=k.s*d,a=cos(k.a)*s,b=sin(k.a)*s;if(!d)return;
     if(seen(k.x,k.y,k.z,8*s))draw(MD[k.m],[a,0,-b,0,0,s,0,0,b,0,a,0,k.x,k.y+sin(t*.6+k.p)*.6,k.z,1]);
+  });
+}
+/* The far-away world, straight after drawWorld and with its settings. It is drawn as if the eye were at 0,0,0. */
+function drawBackdrop(T){
+  var u=pWorld.u,n=4,f=2600,V=mul([PX,0,0,0,0,PY,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0],[right[0],up[0],-fwd[0],0,right[1],up[1],-fwd[1],0,right[2],up[2],-fwd[2],0,0,0,0,1]),sky=null;
+  gl.uniformMatrix4fv(u.vp,false,V);gl.uniform3f(u.eye,0,0,0);gl.uniform1f(u.mist,-1e5);gl.uniform3fv(u.fog,T.fog);gl.uniform3f(u.amb,T.amb[0]*1.28,T.amb[1]*1.28,T.amb[2]*1.28);
+  eachPart(T,eye,function(m,M,isSky){
+    var x=M[0]*m.x+M[4]*m.y+M[8]*m.z+M[12],y=M[1]*m.x+M[5]*m.y+M[9]*m.z+M[13],z=M[2]*m.x+M[6]*m.y+M[10]*m.z+M[14],r=m.r*max(sqrt(M[0]*M[0]+M[1]*M[1]+M[2]*M[2]),sqrt(M[4]*M[4]+M[5]*M[5]+M[6]*M[6])),w=V[3]*x+V[7]*y+V[11]*z;
+    if(w<-r||abs(V[0]*x+V[4]*y+V[8]*z)>w+r*sqrt(PX*PX+1)||abs(V[1]*x+V[5]*y+V[9]*z)>w+r*sqrt(PY*PY+1))return;
+    if(sky!==!!isSky){sky=!!isSky;if(sky)gl.uniform3f(u.haze,9000,9999,0);else gl.uniform3f(u.haze,170,1300,.1);} /* the moon and stars are not hazy */
+    draw(m,M);
   });
 }
 /* where a crate or pin is, tumbling if it has been knocked */
@@ -105,7 +122,7 @@ function drawSky(T){
   var u=pSky.u;
   use(pSky);attribs([pSky.a.p]);gl.bindBuffer(gl.ARRAY_BUFFER,fullBuf);gl.vertexAttribPointer(pSky.a.p,3,gl.FLOAT,false,0,0);
   gl.uniform3f(u.right,right[0]/PX,right[1]/PX,right[2]/PX);gl.uniform3f(u.upv,up[0]/PY,up[1]/PY,up[2]/PY);gl.uniform3fv(u.fwd,fwd);
-  gl.uniform3fv(u.top,T.top);gl.uniform3fv(u.fog,T.fog);gl.uniform3fv(u.sun,SKYSUN);gl.uniform3fv(u.sunC,T.sun);
+  gl.uniform3fv(u.top,T.top);gl.uniform3fv(u.mid,T.mid);gl.uniform3fv(u.fog,T.fog);gl.uniform3fv(u.sun,SKYSUN);gl.uniform3f(u.sunC,T.sun[0]*T.glow,T.sun[1]*T.glow,T.sun[2]*T.glow);
   gl.depthMask(false);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 }
 

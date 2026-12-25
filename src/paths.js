@@ -2,7 +2,7 @@
 import {game,ctl,cam} from './state.js';
 import {abs,PI,clamp,hex,$,max,min} from './util.js';
 import {at,mul,trans} from './matrix.js';
-import {THEMES} from './themes.js';
+import {bonusFor} from './themes.js';
 import {bumper,tile} from './objects.js';
 import {L} from './level.js';
 import {B} from './physics.js';
@@ -50,7 +50,7 @@ export function sidePaths(b){
 export function warpPaths(b,num){
   var N=b.nodes,portals=[];
   b.warps.forEach(function(q,n){
-    var a=N.length,k,s,t=b.rnd()<.5?1:-1,th=THEMES[(num+1+n)%THEMES.length];
+    var a=N.length,k,s,t=b.rnd()<.5?1:-1,th=bonusFor(num,n);
     function rows(i,c){for(var k=0;k<c;k++){b.coin(i+k*2,-1.1);b.coin(i+k*2,1.1);}}
     b.x=N[q.i].x;b.y=N[q.i].y+500+n*200;b.z=N[q.i].z;b.yaw=b.pitch=b.roll=0;b.w=2.8;
     b.seg.push({lanes:null,rail:0});b.node();

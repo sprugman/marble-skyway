@@ -4,6 +4,7 @@ import {PI,hex,shade,cos,sin} from './util.js';
 import {gl} from './gl.js';
 import {rot,mul,trans,scaleM} from './matrix.js';
 import {Mesh} from './mesh.js';
+import {floaters} from './floaters.js';
 import {GOLD,DARK,WHITE,WOOD} from './themes.js';
 
 export var MD={}; /* name -> mesh */
@@ -12,7 +13,7 @@ export var MD={}; /* name -> mesh */
 export function models(){
   for(var k in MD)gl.deleteBuffer(MD[k].b);
   MD={};
-  [pickups,obstacles,platforms,bridge,portal,chests,flags,sky].forEach(function(group){group(add);});
+  [pickups,obstacles,platforms,bridge,portal,chests,flags,floaters].forEach(function(group){group(add);});
 }
 function add(name,draw){var m=new Mesh();draw(m);MD[name]=m.done();}
 
@@ -123,18 +124,5 @@ function flags(add){
   [WHITE,hex('#25c26e')].forEach(function(c,i){add('flag'+i,function(m){
     m.quad([0,0,0],[1.5,.45,0],[1.5,.45,0],[0,.9,0],c,.2);
     m.quad([0,.9,0],[1.5,.45,0],[1.5,.45,0],[0,0,0],c,.2);
-  });});
-}
-
-function sky(add){
-  add('cloud',function(m){
-    [[0,0,0,3.4],[3,-.5,.6,2.5],[-3.1,-.4,.3,2.7],[1.2,.5,-1.6,2.6],[5,-.9,0,1.5],[-5.2,-.9,.5,1.6]].forEach(function(p){
-      m.m=mul(trans(p[0],p[1],p[2]),scaleM(1,.72,1));m.ball(p[3],10,6,WHITE,.35);});
-  });
-  [['#ff4d5e','#ffffff'],['#ffc21a','#ff7a1a'],['#2fb7a4','#fff2c4']].forEach(function(s,q){add('balloon'+q,function(m){
-    var A=hex(s[0]),B=hex(s[1]),i;
-    m.lathe([[.7,-3.6],[1.9,-2],[2.9,-.3],[3.1,1],[2.6,2.3],[1.4,3.2],[0,3.5]],16,function(j,k){return (k>>1)%2?A:B;},true,.12);
-    m.box(0,-5.1,0,.6,.45,.6,hex('#9a5f2c')); /* basket */
-    for(i=0;i<4;i++)m.box(i&1?.52:-.52,-4.1,i&2?.52:-.52,.04,.65,.04,DARK);
   });});
 }

@@ -13,9 +13,10 @@ import {camSnap} from '../src/camera.js';
 import {render,stats} from '../src/render.js';
 import {aim,down,move} from '../src/input.js';
 import {toast} from '../src/hud.js';
+import {MD} from '../src/models.js';
 
 var G=window.G={B:B,PLAN:PLAN,PIECE:PIECE,SKINS:SKINS,game:game,cam:cam,ctl:ctl,gl:gl,stats:stats,start:start,play:play,step:step,render:render,aim:aim,down:down,move:move,
-  get L(){return L;},
+  get L(){return L;},get MD(){return MD;},
   /* drop the ball at node i, facing the finish */
   put:function(i){game.face=1;game.spawnI=i;place(i);cam.k=1;step(1/60);toast('');camSnap();},
   /* the piece of track the ball is on, and how far into it */

@@ -1,6 +1,6 @@
 /* Runs every test, a few at once: npm test, or npm test -- save update for some of them */
 var cp=require('child_process'),path=require('path'),os=require('os');
-var ALL=['check','touch','save','update','surfaces','sidequests','levels 1 20 4','levels 2 20 4','levels 3 20 4','levels 4 20 4','pieces 1/3','pieces 2/3','pieces 3/3'];
+var ALL=['check','touch','save','update','surfaces','sidequests','worlds','levels 1 20 4','levels 2 20 4','levels 3 20 4','levels 4 20 4','pieces 1/3','pieces 2/3','pieces 3/3'];
 var want=process.argv.slice(2),jobs=ALL.filter(function(j){return !want.length||want.indexOf(j.split(' ')[0])>=0;}),bad=[],t0=Date.now(),left=jobs.length,i;
 function next(){
   var j=jobs.shift(),out='';if(!j)return;

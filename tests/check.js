@@ -17,7 +17,7 @@ try{live=cp.execSync('git show origin/main:index.html',{cwd:path.join(__dirname,
 if(live)ok(live===built||version(built)>version(live),'VERSION is raised if the game changed (live '+version(live)+', here '+version(built)+')');
 
 function undefinedNames(src){
-  var known='window document navigator location localStorage matchMedia fetch setTimeout requestAnimationFrame innerWidth innerHeight Math Date JSON Object Error String Number Array Float32Array Uint8Array Int8Array Uint16Array ArrayBuffer parseInt undefined arguments'.split(' '),out={};
+  var known='window console document navigator location localStorage matchMedia fetch setTimeout requestAnimationFrame innerWidth innerHeight Math Date JSON Object Error String Number Array Float32Array Uint8Array Int8Array Uint16Array ArrayBuffer parseInt undefined arguments'.split(' '),out={};
   function names(node,set){ /* what this function or file declares, not looking inside inner functions */
     (function w(n){if(!n||typeof n!=='object')return;if(Array.isArray(n))return n.forEach(w);
       if(n.type==='FunctionDeclaration'){set[n.id.name]=1;return;}if(/Function/.test(n.type||''))return;
