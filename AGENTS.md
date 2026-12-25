@@ -46,6 +46,7 @@ There is no CI. Nothing builds or tests the game unless you do.
 | `objects`, `props` | Moving obstacles, crates and bowling pins |
 | `themes`, `scenes`, `landmarks`, `floaters`, `shapes`, `backdrop` | The worlds: colours and lists, what is far away in each, famous landmarks, small things beside the track, building helpers, drawing it all around the player |
 | `magritte` | Nods to Magritte's paintings: the daydream world behind some portals, the man with the apple, and other bits. Our own simple shapes, never copies of the pictures |
+| `owls` | Five kinds of owl, now and then, on flagpoles, hammer beams and the finish. Only for show. Also the leaf-owls in the daydream and the one over the city |
 | `pets`, `guests`, `visits`, `hoppers` | The pets: what they look like, who turns up on a level, what giant ones get up to, cats on the track |
 | `gl`, `mesh`, `matrix`, `render`, `models`, `skins`, `particles` | Drawing |
 | `hud`, `ui`, `update`, `transfer`, `playtest`, `save`, `sound`, `version`, `util` | Everything around the game |

@@ -27,6 +27,7 @@ export var sfx={
   crate:function(){if(every('c',45)){puff(.13,500+Math.random()*500,.8);tone(210+Math.random()*90,.08,'square',.06,90);}},
   pin:function(){if(every('p',35)){tone(900+Math.random()*700,.1,'triangle',.24,400);puff(.06,2600,.5);}},
   meow:function(k){tone(520*k,.12,'triangle',.13,820*k);tone(820*k,.26,'triangle',.13,480*k,.1);},
+  hoot:function(k){[0,.26,.42].forEach(function(d,i){tone((i?370:410)/k,i===1?.12:.24,'sine',.2,330/k,d);});},
   check:function(){[659,880].forEach(function(f,i){tone(f,.25,'triangle',.2,0,i*.1);});},
   fall:function(){tone(520,.6,'triangle',.24,110);},
   win:function(){[523,659,784,1047,784,1047].forEach(function(f,i){tone(f,.35,'triangle',.2,0,i*.11);});}

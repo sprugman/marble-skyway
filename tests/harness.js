@@ -28,7 +28,7 @@ var G=window.G={cast:cast,visited:visited,B:B,PLAN:PLAN,PIECE:PIECE,SKINS:SKINS,
 };
 
 /* no surprise visitors unless a test asks for them, so that every run is the same */
-G.pets=function(force,hop,solid){cast.force=force;cast.hop=hop;cast.solid=solid;};G.pets([],0);
+G.pets=function(force,hop,solid,owls){cast.force=force;cast.hop=hop;cast.solid=solid;cast.owls=owls===undefined&&force?0:owls;};G.pets([],0);
 
 /* the sideways place to aim for from here */
 G.target=function(){

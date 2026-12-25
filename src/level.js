@@ -7,6 +7,7 @@ import {themeFor} from './themes.js';
 import {prepare} from './backdrop.js';
 import {guests} from './guests.js';
 import {hoppers} from './hoppers.js';
+import {owls} from './owls.js';
 import {models} from './models.js';
 import {rng,Builder} from './builder.js';
 import {PIECE} from './pieces.js';
@@ -32,7 +33,7 @@ export function makeLevel(num){
   decorate(r);
   var worlds=L.portals.filter(function(p){return !p.exit;}).map(function(p){return L.nodes[p.to].th;}).concat(game.theme);
   worlds.forEach(function(T){T.guests=guests(num,T);});prepare(worlds);
-  L.cats=hoppers(num,game.theme.guests);
+  L.cats=hoppers(num,game.theme.guests);L.owls=owls(b);
 }
 
 var LOOKS=['check','stripes','rows','chev','diag'];

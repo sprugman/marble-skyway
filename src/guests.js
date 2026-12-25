@@ -3,7 +3,7 @@ import {WORLDS,STAY} from './themes.js';
 import {rng} from './builder.js';
 
 var WHO=['pickles','ruby','lego'],last='';
-export var cast={force:null}; /* tests put a list here to say exactly who comes; hop is how many cats on the track, solid whether they are in the way */
+export var cast={force:null}; /* tests put a list here to say exactly who comes; hop is how many cats on the track, solid whether they are in the way, owls how many owls */
 
 function shuffled(list,r){var a=list.slice(),i,j,t;for(i=a.length-1;i>0;i--){j=Math.floor(r()*(i+1));t=a[i];a[i]=a[j];a[j]=t;}return a;}
 /* Each time round all the worlds, only two of them (besides the pets' own room) get visits. */

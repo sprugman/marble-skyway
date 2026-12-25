@@ -9,6 +9,7 @@ import {R} from './builder.js';
 import {mi,portals,deckBelow} from './paths.js';
 import {L,makeLevel} from './level.js';
 import {moveHoppers} from './hoppers.js';
+import {moveOwls} from './owls.js';
 import {B,physics,spin,FEEL} from './physics.js';
 import {audio,tone,sfx,roll} from './sound.js';
 import {dp,burst,confetti,dust,moveDust} from './particles.js';
@@ -49,7 +50,7 @@ function finish(){
 export function step(dt){
   var low,safe;
   if(game.mode==='title')idle(dt);else rollOn(dt);
-  moveHoppers(dt);
+  moveHoppers(dt);moveOwls(dt);
   if(game.comboT>0&&(game.comboT-=dt)<=0)game.combo=0;
   if(game.mode==='play'||game.mode==='bowl'){
     pickUp();

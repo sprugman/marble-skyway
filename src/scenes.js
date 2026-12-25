@@ -9,6 +9,7 @@ import {goldenGate,eiffel,liberty,windmill,sails,lighthouse,pyramids,arch,rock,c
 
 import {gent,gentleman,apple,bowler,pyrenees,fireplace,smoke,nightHouse,skyBird,openDoor,notABall} from './magritte.js';
 
+import {skyOwl,leafOwls} from './owls.js';
 /* where something is at angle a (0 ahead, positive to the right), distance d, height y, facing the player */
 export function spot(a,d,y,s,turn){return mul(trans(sin(a)*d,y||0,-cos(a)*d),mul(rot(1,-a+(turn||0)),scaleM(s||1,s||1,s||1)));}
 /* going round and round at distance d, once every `secs`, nose first (built facing +x) */
@@ -180,7 +181,8 @@ export var SCENES={
     s.add(function(m){around(rnd,44,far?390:250,560,0,function(x,z,a,d,i){var q=a>PI?a-2*PI:a;if(abs(q)<(far?.75:.5))return;tower(m,x,0,z,12+rnd()*13,44+rnd()*120,12+rnd()*13,c[i%4],true,rnd);});});
     s.add(function(m){around(rnd,40,620,820,0,function(x,z,a,d,i){tower(m,x,0,z,18+rnd()*20,50+rnd()*150,18+rnd()*20,c[(i+1)%4],true,rnd);});});
     stars(s,230,.1);moon(s,-.42,285,58,hex('#fff3cf'));shooting(s,.2,11,0);shooting(s,2.4,17,6);
-    s.add(function(m){blob(m,0,0,0,1,46,15,15,hex('#e8edff'),.35,18);[-1,1].forEach(function(e){sheet(m,[-30,0,e*8],[-46,0,e*24],[-54,0,e*24],[-44,0,e*4],hex('#ff5c8a'),.4);sheet(m,[-30,e*8,0],[-46,e*22,0],[-54,e*22,0],[-44,e*4,0],hex('#ff5c8a'),.4);});m.box(4,-17,0,11,4,5,hex('#ff5c8a'),.4);for(var i=-2;i<3;i++)blob(m,i*13,0,14.6-abs(i),1.8,1,1,1,[1,.85,.4],1,6);},null,circling(430,165,130,-.5,1.1,6));}},
+    s.add(function(m){blob(m,0,0,0,1,46,15,15,hex('#e8edff'),.35,18);[-1,1].forEach(function(e){sheet(m,[-30,0,e*8],[-46,0,e*24],[-54,0,e*24],[-44,0,e*4],hex('#ff5c8a'),.4);sheet(m,[-30,e*8,0],[-46,e*22,0],[-54,e*22,0],[-44,e*4,0],hex('#ff5c8a'),.4);});m.box(4,-17,0,11,4,5,hex('#ff5c8a'),.4);for(var i=-2;i<3;i++)blob(m,i*13,0,14.6-abs(i),1.8,1,1,1,[1,.85,.4],1,6);},null,circling(430,165,130,-.5,1.1,6));
+    skyOwl(s,'barn',circling(230,101,52,-1.2,1,7),2.6);}},
   dream:{high:74,build:function(s){ /* a terrace by the sea, and nothing quite as it should be */
     var rnd=s.rnd,stone=[hex('#c9c4ba'),hex('#d3cec4'),hex('#beb9b0')];
     s.add(function(m){ground(m,-9,function(j,k){return hex((j*7+k*3)%3?'#6fa3b8':'#7badbf');});m.lathe([[330,-1],[250,0],[180,0],[110,0],[50,0],[0,0]],36,function(j,k){return stone[(j*5+k)%3];});
@@ -189,7 +191,7 @@ export var SCENES={
     s.add(function(m){around(rnd,24,620,1000,0,function(x,z,a,d,i){puffs(m,x,150+rnd()*230,z,8+rnd()*9,WHITE);});}); /* his kind of clouds */
     var men=[];around(rnd,15,300,560,0,function(x,z,a,d,i){men.push([x,z,105+(i*7%5)*24,a]);}); /* and his kind of rain */
     [0,1,2].forEach(function(g){s.add(function(m){men.forEach(function(q,i){if(i%3===g)within(m,mul(trans(q[0],q[2],q[1]),mul(rot(1,-q[3]),scaleM(30,30,30))),gent);});},null,function(t){return trans(0,7*sin(t*.35+g*2.1),0);});});
-    s.add(nightHouse,spot(.72,420,-6,1.25,.1));s.add(notABall,spot(-.52,235,0,.92,.12));s.add(openDoor,spot(.42,235,0,.86,-.2));
+    s.add(leafOwls,spot(-.2,215,0,.8,.1));s.add(nightHouse,spot(.72,420,-6,1.25,.1));s.add(notABall,spot(-.52,235,0,.92,.12));s.add(openDoor,spot(.42,235,0,.86,-.2));
     s.add(function(m){puffs(m,0,0,0,1.5,WHITE);},spot(.42,235,0,.86,-.2),function(t){return trans(4+3*sin(t*.5),42+2*sin(t*.8),12*sin(t*.21));});
     s.add(skyBird,null,circling(330,150,60,-.9,1.1,10));
     s.add(pyrenees,null,function(t){return spot(-1.15,480,150+5*sin(t*.4),1.2);});
