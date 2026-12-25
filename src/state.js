@@ -6,7 +6,9 @@ import {themeFor} from './themes.js';
 export var game={
   mode:'title', /* title, play, bowl (rolling at the pins), dead (falling), done */
   paused:false,
+  looking:false, /* paused and looking around: see look.js */
   clock:0,
+  extra:0, /* seconds spent looking around; scenery moves by clock+extra, the rest by clock */
   theme:themeFor(1), /* colours of the level's main path; theme() gives the ones where the ball is */
   face:1, /* 1 when the view looks towards the finish, -1 towards the start */
   mainFace:1, /* the same, kept from the main path while on a side path */

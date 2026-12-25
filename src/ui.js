@@ -7,12 +7,21 @@ import {L} from './level.js';
 import {audio,roll,master,AC} from './sound.js';
 import {play,flip,start} from './flow.js';
 import {resize} from './render.js';
+import {startLook,endLook,dropLook} from './look.js';
 
 export function tap(id,fn){$(id).addEventListener('click',function(){audio();fn();this.blur();});}
-export function setPause(p){game.paused=p;$('pause').hidden=!p;ctl.keys={};ctl.touching=ctl.mouse=false;if(roll)roll.g.gain.value=0;}
+export function setPause(p){dropLook();$('peer').hidden=true;$('hud').hidden=false;game.paused=p;$('pause').hidden=!p;ctl.keys={};ctl.touching=ctl.mouse=false;if(roll)roll.g.gain.value=0;}
 tap('play',play);tap('prev',function(){flip(-1);});tap('next',function(){flip(1);});
 tap('go',function(){start(L.num+1);play();});tap('again',function(){start(L.num);play();});
 tap('home',function(){setPause(true);});tap('resume',function(){setPause(false);});
+/* pause to look around, with nothing in the way of the view */
+export function peer(){
+  if(game.mode!=='play'&&game.mode!=='bowl')return;
+  if(!game.looking){setPause(true);$('pause').hidden=true;$('hud').hidden=true;$('peer').hidden=false;$('peerHint').hidden=false;}
+  ctl.gesture=false;startLook();
+}
+export function unpeer(){endLook(function(){setPause(false);});}
+tap('look',peer);tap('keep',unpeer);
 export function bank(){save.coins+=game.got;game.got=0;store();}
 tap('restart',function(){bank();setPause(false);start(L.num);play();});tap('quit',function(){bank();setPause(false);start(L.num);});
 tap('mute',function(){save.mute=!save.mute;store();if(master)master.gain.value=save.mute?0:1;muteIcon();});

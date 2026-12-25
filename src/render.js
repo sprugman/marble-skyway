@@ -78,7 +78,7 @@ function near(i,d){return abs(mi(i)-mi(B.i))<=d;}
 function seenM(M,r){return seen(M[12],M[13],M[14],r);}
 
 function drawWorld(T){
-  var u=pWorld.u,t=game.clock,c=cos(t*3),n=sin(t*3);
+  var u=pWorld.u,t=game.clock+game.extra,c=cos(t*3),n=sin(t*3);
   function spinning(x,y,z){return [c,0,-n,0,0,1,0,0,n,0,c,0,x,y,z,1];}
   use(pWorld);attribs(vals(pWorld.a));gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,quadIx);
   gl.uniformMatrix4fv(u.vp,false,VP);gl.uniform3fv(u.eye,eye);gl.uniform3fv(u.fog,T.fade);gl.uniform1f(u.mist,cam.mist);gl.uniform3fv(u.low,T.low);gl.uniform3f(u.haze,65,FAR-15,0);gl.uniform3fv(u.sun,SUN);gl.uniform3fv(u.sunC,T.sun);gl.uniform3fv(u.amb,T.amb);

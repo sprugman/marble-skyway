@@ -49,6 +49,7 @@ There is no CI. Nothing builds or tests the game unless you do.
 | `owls` | Five kinds of owl, now and then, on flagpoles, hammer beams and the finish. Only for show. Also the leaf-owls in the daydream and the one over the city |
 | `pets`, `guests`, `visits`, `hoppers` | The pets: what they look like, who turns up on a level, what giant ones get up to, cats on the track |
 | `gl`, `mesh`, `matrix`, `render`, `models`, `skins`, `particles` | Drawing |
+| `look` | Pausing to look around: two fingers, or the button on the pause screen. Scenery moves by `game.clock+game.extra`; anything the ball can hit goes by `game.clock` alone |
 | `hud`, `ui`, `update`, `transfer`, `playtest`, `save`, `sound`, `version`, `util` | Everything around the game |
 
 A level is a path of nodes one unit apart; segment `i` joins node `i` to `i+1`. A node's frame is x right, y up, z back towards the start.

@@ -65,6 +65,6 @@ export function eachHopper(draw,shadow){
     var q=c.s===1?min(1,c.t/UP):c.s===3?1-min(1,c.t/OFF):1,x=lerp(c.x+c.side*(c.solid?5.4:3.6),c.x,q),y=lerp(-6,0,q)+18*q*(1-q),M=mul(L.nodes[c.i].M,mul(trans(x,y,0),rot(1,-c.side*.22+(c.s===3?(1-q)*c.side*PI*.6:0))));
     if(c.s===2)shadow(M);
     sat=mul(M,scaleM(SIZE,SIZE,SIZE));
-    partsOf(c.who).forEach(function(p){var w=p.move(game.clock);if(w)draw(p.m,w);});
+    partsOf(c.who).forEach(function(p){var w=p.move(game.clock+game.extra);if(w)draw(p.m,w);});
   });
 }

@@ -32,7 +32,7 @@ function ahead(a,b){
 }
 /* calls each(mesh, matrix, isSky) for everything in the world T, around the eye */
 export function eachPart(T,eye,each){
-  var n=L.nodes[B.i],a=n.th?n.a:0,A=L.nodes[a],x=eye[0]-A.x,y=eye[1]-A.y,q=eye[2]-A.z,l=sqrt(x*x+q*q),k=SLIDE*min(1,MOST/(l*SLIDE||1)),t=calm?20:game.clock,
+  var n=L.nodes[B.i],a=n.th?n.a:0,A=L.nodes[a],x=eye[0]-A.x,y=eye[1]-A.y,q=eye[2]-A.z,l=sqrt(x*x+q*q),k=SLIDE*min(1,MOST/(l*SLIDE||1)),t=calm?20:game.clock+game.extra,
     face=rot(1,A.ahead===undefined?A.ahead=ahead(a,n.th?n.b:L.end):A.ahead),
     high=max(SCENES[T.scene].high*.86,min(SCENES[T.scene].high*1.5,SCENES[T.scene].high+y*SLIDE)),
     base=mul(trans(-x*k,SCENES[T.scene].high?-high:0,-q*k),face);

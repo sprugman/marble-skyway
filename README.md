@@ -14,6 +14,7 @@ Open `index.html` in a browser. To try it on a phone or tablet on the same Wi-Fi
 
 - Flick any direction to roll that way. The ball keeps its momentum.
 - Flick against the direction of travel to brake. Flick again to reverse.
+- Drag with two fingers to pause and look around, and pinch to zoom. **Look around** on the pause screen does the same. With a mouse, drag with the right button.
 - Arrow keys or WASD also work. Esc or P pauses.
 
 ## Changing it

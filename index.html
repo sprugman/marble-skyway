@@ -50,6 +50,8 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
 #foot{position:absolute;bottom:7%;left:0;right:0;padding:0 16px}
 #skin{display:inline-block;background:#fff;border-radius:16px;padding:6px 18px;margin-bottom:14px}
 #hint{display:table;margin:16px auto 0;padding:5px 16px;border-radius:14px;background:rgba(18,48,92,.82);color:#fff;font-size:17px}
+#peerFoot{position:absolute;bottom:5%;left:0;right:0;text-align:center}
+#peerHint{display:table;margin:0 auto 14px;padding:5px 16px;border-radius:14px;background:rgba(18,48,92,.82);color:#fff}
 
 .ver{position:absolute;right:12px;bottom:6px;white-space:nowrap;color:#fff;font-size:15px;text-align:right}
 .ver span{margin-right:9px;text-shadow:0 1px 3px #12305c,0 0 2px #12305c}
@@ -75,7 +77,8 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
 #fade{position:fixed;top:0;left:0;right:0;bottom:0;background:#fff;opacity:0;pointer-events:none;-webkit-transition:opacity .22s;transition:opacity .22s}
 @media(max-width:700px){h1{top:78px;font-size:40px}#where{top:132px}#prev{margin-left:-150px}#next{margin-right:-150px}#prog{width:30%;top:20px}
   #wallet{left:12px;font-size:17px;padding:5px 12px 5px 9px}#tools{right:12px}.round{width:46px;height:46px}#tools button{margin-left:6px}.gem{width:20px;height:19px;margin:0 1px}#toast{font-size:34px}}
-@media(max-height:480px){h1{top:10px;font-size:32px}#where{top:52px}#where .pill{min-height:44px;padding:6px 18px}#foot{bottom:3%}#hint{margin-top:9px}#skin{margin-bottom:8px}}
+@media(max-height:480px){h1{top:10px;font-size:32px}#where{top:52px}#where .pill{min-height:44px;padding:6px 18px}#foot{bottom:3%}#hint{margin-top:9px}#skin{margin-bottom:8px}
+  .card{padding:14px 22px 18px}.card h2{font-size:28px}.card .big{margin-top:8px}.card .pill{margin-top:10px}}
 </style>
 </head>
 <body>
@@ -122,10 +125,18 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
   <div class="card hit">
     <h2>Paused</h2>
     <button id="resume" class="big">Keep rolling</button>
+    <button id="look" class="pill">Look around</button>
     <button id="restart" class="pill">Restart level</button>
     <button id="quit" class="pill">Menu</button>
   </div>
   <div class="ver"></div>
+</div>
+
+<div id="peer" class="layer" hidden>
+  <div id="peerFoot">
+    <p id="peerHint">Drag to look around, pinch to zoom</p>
+    <button id="keep" class="big">Keep rolling</button>
+  </div>
 </div>
 
 <div id="move" class="layer" hidden>
@@ -162,10 +173,10 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
 <div id="fade"></div>
 
 <script>
-/* Built from src/ by npm run build. Edit the files there, not this one. var VERSION=16 */
+/* Built from src/ by npm run build. Edit the files there, not this one. var VERSION=17 */
 (function() {
   // src/version.js
-  var VERSION = 16;
+  var VERSION = 17;
   [].forEach.call(document.querySelectorAll(".ver"), function(e) {
     e.innerHTML = "<span>Version " + VERSION + '</span><button class="pill upd">Update</button>';
   });
@@ -419,7 +430,11 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
     mode: "title",
     /* title, play, bowl (rolling at the pins), dead (falling), done */
     paused: false,
+    looking: false,
+    /* paused and looking around: see look.js */
     clock: 0,
+    extra: 0,
+    /* seconds spent looking around; scenery moves by clock+extra, the rest by clock */
     theme: themeFor(1),
     /* colours of the level's main path; theme() gives the ones where the ball is */
     face: 1,
@@ -2033,17 +2048,17 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
     return parts2;
   }
   function prepare(themes) {
-    var want = {}, k;
+    var want2 = {}, k;
     themes.forEach(function(T) {
-      want[key(T)] = T;
+      want2[key(T)] = T;
     });
-    for (k in kept) if (!want[k]) {
+    for (k in kept) if (!want2[k]) {
       kept[k].forEach(function(p) {
         gl.deleteBuffer(p.m.b);
       });
       delete kept[k];
     }
-    for (k in want) if (!kept[k]) kept[k] = build(want[k]);
+    for (k in want2) if (!kept[k]) kept[k] = build(want2[k]);
   }
   function ahead(a, b) {
     var best = 0, most = -1, i, j, q, n;
@@ -2061,7 +2076,7 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
     return best + PI;
   }
   function eachPart(T, eye2, each) {
-    var n = L.nodes[B.i], a = n.th ? n.a : 0, A = L.nodes[a], x = eye2[0] - A.x, y = eye2[1] - A.y, q = eye2[2] - A.z, l = sqrt(x * x + q * q), k = SLIDE * min(1, MOST / (l * SLIDE || 1)), t = calm ? 20 : game.clock, face = rot(1, A.ahead === void 0 ? A.ahead = ahead(a, n.th ? n.b : L.end) : A.ahead), high = max(SCENES[T.scene].high * 0.86, min(SCENES[T.scene].high * 1.5, SCENES[T.scene].high + y * SLIDE)), base = mul(trans(-x * k, SCENES[T.scene].high ? -high : 0, -q * k), face);
+    var n = L.nodes[B.i], a = n.th ? n.a : 0, A = L.nodes[a], x = eye2[0] - A.x, y = eye2[1] - A.y, q = eye2[2] - A.z, l = sqrt(x * x + q * q), k = SLIDE * min(1, MOST / (l * SLIDE || 1)), t = calm ? 20 : game.clock + game.extra, face = rot(1, A.ahead === void 0 ? A.ahead = ahead(a, n.th ? n.b : L.end) : A.ahead), high = max(SCENES[T.scene].high * 0.86, min(SCENES[T.scene].high * 1.5, SCENES[T.scene].high + y * SLIDE)), base = mul(trans(-x * k, SCENES[T.scene].high ? -high : 0, -q * k), face);
     kept[key(T)].forEach(function(p) {
       var w = p.move ? p.move(t) : null, M = p.sky ? face : base;
       if (p.move && !w) return;
@@ -2623,17 +2638,17 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
       N[i].b = end;
       N[i].m = i;
     }
-    function crowded(from, j) {
-      for (var k = from; k < N.length; k += 2) for (var q = 0; q < from; q++) {
-        if (k - from < 9 && abs(N[q].m - j) < 9) continue;
+    function crowded(from2, j) {
+      for (var k = from2; k < N.length; k += 2) for (var q = 0; q < from2; q++) {
+        if (k - from2 < 9 && abs(N[q].m - j) < 9) continue;
         if (Math.pow(N[k].x - N[q].x, 2) + Math.pow(N[k].z - N[q].z, 2) < 64) return true;
       }
       return false;
     }
     b.forks.forEach(function(j, n) {
-      var J = N[j], first = b.rnd() < 0.5 ? 1 : -1, kind = Math.floor(b.rnd() * 3), t, keep = [N.length, b.seg.length, b.coins.length, b.objs.length];
+      var J = N[j], first2 = b.rnd() < 0.5 ? 1 : -1, kind = Math.floor(b.rnd() * 3), t, keep = [N.length, b.seg.length, b.coins.length, b.objs.length];
       for (t = 0; t < 6; t++) {
-        var side = t & 1 ? -first : first, bend = [1, -1, 0][t >> 1] * side, p = at(J.M, side * 3, 0, 0), a = N.length, k, s, e;
+        var side = t & 1 ? -first2 : first2, bend = [1, -1, 0][t >> 1] * side, p = at(J.M, side * 3, 0, 0), a = N.length, k, s, e;
         b.x = p[0];
         b.y = p[1];
         b.z = p[2];
@@ -2783,9 +2798,9 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
   function mi(i) {
     return L.nodes[i].m;
   }
-  function eachSeg(back, ahead2, fn) {
+  function eachSeg(back2, ahead2, fn) {
     var n = L.nodes[B.i], i, k, f;
-    for (i = max(n.a, B.i - back); i < min(n.b, B.i + ahead2); i++) fn(i);
+    for (i = max(n.a, B.i - back2); i < min(n.b, B.i + ahead2); i++) fn(i);
     for (k = 0; k < L.forks.length; k++) {
       f = L.forks[k];
       if (n.a === 0 && abs(B.i - f.j) < 7) for (i = f.a; i < f.a + 5; i++) fn(i);
@@ -2953,7 +2968,7 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
       if (c.s === 2) shadow(M);
       sat = mul(M, scaleM(SIZE, SIZE, SIZE));
       partsOf(c.who).forEach(function(p) {
-        var w = p.move(game.clock);
+        var w = p.move(game.clock + game.extra);
         if (w) draw2(p.m, w);
       });
     });
@@ -2981,9 +2996,9 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
     var r = rng(n * 31 + 7), hard = ["sweep", "hammer", "slide", "narrow", "split", "big", "bounce", "ferry", "crumble", "bumpers", "jump"], soft = ["curve", "curve", "hill", "dip", "flat", "crates"], fun = [], out = ["flat"], i, t, recent = [], N = min(10 + Math.floor((n - 6) / 2), 15);
     for (t in INTRO) if (INTRO[t] <= n) fun.push(t);
     for (i = 0; i < N; i++) {
-      var from = i % 3 === 0 ? hard : i % 3 === 1 || r() < 0.35 ? fun : soft;
+      var from2 = i % 3 === 0 ? hard : i % 3 === 1 || r() < 0.35 ? fun : soft;
       do
-        t = from[Math.floor(r() * from.length)];
+        t = from2[Math.floor(r() * from2.length)];
       while (recent.indexOf(t) >= 0);
       if (i === 1) {
         for (var z in INTRO) if (INTRO[z] === n) t = z;
@@ -3255,18 +3270,18 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
   }
   var CHUNK = 36;
   function bakeTrack(b) {
-    var N = L.nodes, main = game.theme, i, from, to;
-    for (i = 0; i < N.length; i = N[i].b + 1) for (from = i; from <= N[i].b; from += CHUNK) {
-      to = min(from + CHUNK, N[i].b + 1);
+    var N = L.nodes, main = game.theme, i, from2, to;
+    for (i = 0; i < N.length; i = N[i].b + 1) for (from2 = i; from2 <= N[i].b; from2 += CHUNK) {
+      to = min(from2 + CHUNK, N[i].b + 1);
       game.theme = N[i].th || main;
-      bakeChunk(b, from, to);
+      bakeChunk(b, from2, to);
     }
     game.theme = main;
   }
-  function bakeChunk(b, from, to) {
+  function bakeChunk(b, from2, to) {
     var m = new Mesh(), i;
     function here(o) {
-      return o.i >= from && o.i < to;
+      return o.i >= from2 && o.i < to;
     }
     function each(list, fn) {
       list.filter(here).forEach(function(o) {
@@ -3274,7 +3289,7 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
         m.m = null;
       });
     }
-    for (i = from; i < to; i++) if (L.seg[i] && L.seg[i].lanes) bakeSegment(m, i);
+    for (i = from2; i < to; i++) if (L.seg[i] && L.seg[i].lanes) bakeSegment(m, i);
     each(L.pads, function(m2, p, node) {
       (p.k ? bouncePad : boostPad)(m2, p.q < 0 ? mul(node.M, rot(1, PI)) : node.M);
     });
@@ -3321,8 +3336,8 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
     });
   }
   function bakeLane(m, s, A, Z, i, lane, lane2) {
-    var a = lane[0], e = lane[1], a2 = lane2[0], e2 = lane2[1], ly2 = s.ly || 0, look2 = MIX[s.st] || MIX.check, edge = EDGE[s.st], rim = edge ? edge[0] : game.theme.rim, side = edge ? edge[1] : game.theme.side, thin = e - a < 0.6, th = thin ? 0.24 : s.st === "carpet" ? 0.12 : TH, rw = thin ? 0 : 0.2, w = e - a - rw * 2, n = thin ? 1 : max(1, Math.round((w + e2 - a2 - rw * 2) / 2) * (s.st === "carpet" ? 3 : 1)), k, back = covers(i - 1, lane, ly2, true) && !s.gap, front = covers(i + 1, lane2, ly2) && !s.gap, ends = [A.u, A.u, Z.u, Z.u];
-    if (!back) ends[0] = ends[1] = Z.u;
+    var a = lane[0], e = lane[1], a2 = lane2[0], e2 = lane2[1], ly2 = s.ly || 0, look2 = MIX[s.st] || MIX.check, edge = EDGE[s.st], rim = edge ? edge[0] : game.theme.rim, side = edge ? edge[1] : game.theme.side, thin = e - a < 0.6, th = thin ? 0.24 : s.st === "carpet" ? 0.12 : TH, rw = thin ? 0 : 0.2, w = e - a - rw * 2, n = thin ? 1 : max(1, Math.round((w + e2 - a2 - rw * 2) / 2) * (s.st === "carpet" ? 3 : 1)), k, back2 = covers(i - 1, lane, ly2, true) && !s.gap, front = covers(i + 1, lane2, ly2) && !s.gap, ends = [A.u, A.u, Z.u, Z.u];
+    if (!back2) ends[0] = ends[1] = Z.u;
     if (!front) ends[2] = ends[3] = A.u;
     function across(x) {
       return a2 + (x - a) / (e - a) * (e2 - a2);
@@ -3338,7 +3353,7 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
     m.quad(point(A, e, ly2 - th), point(Z, e2, ly2 - th), point(Z, e2, ly2), point(A, e, ly2), side);
     m.quad(point(A, a, ly2 - th), point(A, a, ly2), point(Z, a2, ly2), point(Z, a2, ly2 - th), side);
     if (s.mat === "loop") m.quad(point(A, a, -th), point(Z, a2, -th), point(Z, e2, -th), point(A, e, -th), hue(i * 0.045 + 0.08), 0.3);
-    if (!back) m.quad(point(A, a, ly2 - th), point(A, e, ly2 - th), point(A, e, ly2), point(A, a, ly2), rim);
+    if (!back2) m.quad(point(A, a, ly2 - th), point(A, e, ly2 - th), point(A, e, ly2), point(A, a, ly2), rim);
     if (!front) m.quad(point(Z, e2, ly2 - th), point(Z, a2, ly2 - th), point(Z, a2, ly2), point(Z, e2, ly2), rim);
     if (s.rail & 1) bakeRail(m, 1, A, Z, i, a, a2, rim);
     if (s.rail & 2) bakeRail(m, 2, A, Z, i, e - RAILW, e2 - RAILW, rim);
@@ -3837,10 +3852,10 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
   function spot(a, d, y, s, turn) {
     return mul(trans(sin(a) * d, y || 0, -cos(a) * d), mul(rot(1, -a + (turn || 0)), scaleM(s || 1, s || 1, s || 1)));
   }
-  function circling(d, y, secs, from, s, bob) {
+  function circling(d, y, secs, from2, s, bob) {
     return function(t) {
-      var a = from + t / secs * 2 * PI;
-      return mul(trans(sin(a) * d, y + (bob || 0) * sin(t * 0.8 + from), -cos(a) * d), mul(rot(1, -a), scaleM(s, s, s)));
+      var a = from2 + t / secs * 2 * PI;
+      return mul(trans(sin(a) * d, y + (bob || 0) * sin(t * 0.8 + from2), -cos(a) * d), mul(rot(1, -a), scaleM(s, s, s)));
     };
   }
   function bird(m, col, up2) {
@@ -3851,9 +3866,9 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
     sheet(m, [-1.4, up2 * 0.4, -10], [-0.4, up2 * 0.4, -10], [0.6, up2, -5], [-1.2, up2, -5], col, g);
     blob(m, 0, 0, 0, 1, 4, 1, 1.1, col, g, 6);
   }
-  function flock(s, d, y, secs, from, col) {
+  function flock(s, d, y, secs, from2, col) {
     [3, -2].forEach(function(up2, f) {
-      var go2 = circling(d, y, secs, from, 1.5, 8);
+      var go2 = circling(d, y, secs, from2, 1.5, 8);
       s.add(function(m) {
         for (var i = -3; i < 4; i++) within(m, trans(-abs(i) * 14, abs(i) * 1.5, i * 13), function() {
           bird(m, col, up2);
@@ -3878,11 +3893,11 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
       }
     }, null, null, true);
   }
-  function shooting(s, a, each, from) {
+  function shooting(s, a, each, from2) {
     s.add(function(m) {
       m.quad([-60, 0, 0], [0, -1.8, 0], [4, 0, 0], [0, 1.8, 0], WHITE, 1);
     }, null, function(t) {
-      var q = (t + from) % each;
+      var q = (t + from2) % each;
       return q > 0.9 ? null : mul(rot(1, -a), mul(trans(-260 + q * 640, 430 - q * 250, -1200), rot(2, -0.37)));
     }, true);
   }
@@ -5029,7 +5044,7 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
     return seen(M[12], M[13], M[14], r);
   }
   function drawWorld(T) {
-    var u = pWorld.u, t = game.clock, c = cos(t * 3), n = sin(t * 3);
+    var u = pWorld.u, t = game.clock + game.extra, c = cos(t * 3), n = sin(t * 3);
     function spinning(x, y, z) {
       return [c, 0, -n, 0, 0, 1, 0, 0, n, 0, c, 0, x, y, z, 1];
     }
@@ -5326,15 +5341,15 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
     };
   }
   function rickety(b, a, n) {
-    var S = b.seg, N = b.nodes, wild = 0.85 + b.d * 0.5, load = 0, last3 = -1, now = 0, ballAt = 0;
+    var S = b.seg, N = b.nodes, wild = 0.85 + b.d * 0.5, load = 0, last3 = -1, now2 = 0, ballAt = 0;
     function middle(u) {
       return sin(PI * clamp(u / n, 0, 1));
     }
     function wave(u, o) {
       var e = middle(u) * wild * (1 + load * 0.35);
-      o[0] = e * 0.3 * sin(now * 1.7 + u * 0.26);
-      o[1] = e * 0.085 * sin(now * 2.6 + u * 0.4);
-      o[2] = e * 0.11 * sin(now * 2.1 + u * 0.24 + 1);
+      o[0] = e * 0.3 * sin(now2 * 1.7 + u * 0.26);
+      o[1] = e * 0.085 * sin(now2 * 2.6 + u * 0.4);
+      o[2] = e * 0.11 * sin(now2 * 2.1 + u * 0.24 + 1);
     }
     function sag(u) {
       return -0.17 * load * middle(u) * Math.exp(-Math.pow((u - ballAt) / 2.6, 2));
@@ -5347,9 +5362,9 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
         s.at = null;
       }
       wave(k + 0.5, o);
-      o[0] += e * 0.05 * sin(now * 3.7 + k * 2.1);
-      o[1] += e * 0.02 * sin(now * 5.3 + k * 1.7);
-      o[2] += e * 0.02 * sin(now * 4.3 + k * 2.6);
+      o[0] += e * 0.05 * sin(now2 * 3.7 + k * 2.1);
+      o[1] += e * 0.02 * sin(now2 * 5.3 + k * 1.7);
+      o[2] += e * 0.02 * sin(now2 * 4.3 + k * 2.6);
       v = s.sv;
       if (s.at && dt > 0) {
         v[0] = clamp((o[0] - s.at[0]) / dt, -2, 2);
@@ -5400,7 +5415,7 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
       },
       upd: function(t, dt) {
         var node = N[B.i], on, k, o = [0, 0, 0];
-        now = t;
+        now2 = t;
         ballAt = B.i - a + clamp((B.x - node.x) * node.f[0] + (B.z - node.z) * node.f[2], -0.5, 0.5);
         on = ballAt > 0 && ballAt < n && B.ground > 0;
         load = toward(load, on ? 1 : 0, dt * 4);
@@ -6406,6 +6421,79 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
     B.q = [X / l, Y / l, Z / l, W2 / l];
   }
 
+  // src/look.js
+  var LOW = -0.16;
+  var NEAR = 3;
+  var FAR2 = 30;
+  var from;
+  var home;
+  var want;
+  var now;
+  var back;
+  var then;
+  function startLook() {
+    if (game.looking) {
+      then = null;
+      return;
+    }
+    var e = cam.eye, l = cam.look, x = l[0] - e[0], y = l[1] - e[1], z = l[2] - e[2];
+    from = [e.slice(), l.slice()];
+    home = { yaw: Math.atan2(x, -z), pitch: Math.atan2(y, sqrt(x * x + z * z)), d: clamp(sqrt(Math.pow(B.x - e[0], 2) + Math.pow(B.y + 1 - e[1], 2) + Math.pow(B.z - e[2], 2)), NEAR, FAR2) };
+    want = { yaw: home.yaw, pitch: home.pitch, d: home.d };
+    now = { yaw: home.yaw, pitch: home.pitch, d: home.d };
+    back = 1;
+    then = null;
+    game.looking = true;
+  }
+  function turnLook(x, y) {
+    if (then) return;
+    var k = 1.9 / min(innerWidth, innerHeight);
+    want.yaw -= x * k;
+    want.pitch = clamp(want.pitch + y * k, -1.35, 1.1);
+  }
+  function zoomLook(k) {
+    if (!then) want.d = clamp(want.d * k, NEAR, FAR2);
+  }
+  function endLook(fn) {
+    if (!game.looking || then) return;
+    then = fn;
+    want = { yaw: home.yaw + 2 * PI * Math.round((now.yaw - home.yaw) / (2 * PI)), pitch: home.pitch, d: home.d };
+  }
+  function dropLook() {
+    if (!game.looking) return;
+    game.looking = false;
+    cam.eye = from[0];
+    cam.look = from[1];
+    then = null;
+  }
+  function lookStep(dt) {
+    var k = min(1, dt * (then ? 7 : 14)), p, q, h, e, l, b, fn = then;
+    game.extra += dt;
+    moveHoppers(dt);
+    moveOwls(dt);
+    moveDust(dt);
+    now.yaw = lerp(now.yaw, want.yaw, k);
+    now.pitch = lerp(now.pitch, want.pitch, k);
+    now.d = lerp(now.d, want.d, k);
+    back = clamp(back + (then ? dt * 1.6 : -dt * 3), 0, 1);
+    b = back * back * (3 - 2 * back);
+    p = min(now.pitch, LOW);
+    h = cos(p) * now.d;
+    q = cos(now.pitch);
+    e = [B.x - sin(now.yaw) * h, B.y + 1 - sin(p) * now.d, B.z + cos(now.yaw) * h];
+    l = [e[0] + sin(now.yaw) * q * 9, e[1] + sin(now.pitch) * 9, e[2] - cos(now.yaw) * q * 9];
+    cam.eye = e.map(function(v, i) {
+      return lerp(v, from[0][i], b);
+    });
+    cam.look = l.map(function(v, i) {
+      return lerp(v, from[1][i], b);
+    });
+    if (fn && back >= 1) {
+      dropLook();
+      fn();
+    }
+  }
+
   // src/ui.js
   function tap(id, fn) {
     $(id).addEventListener("click", function() {
@@ -6415,6 +6503,9 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
     });
   }
   function setPause(p) {
+    dropLook();
+    $("peer").hidden = true;
+    $("hud").hidden = false;
     game.paused = p;
     $("pause").hidden = !p;
     ctl.keys = {};
@@ -6442,6 +6533,25 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
   tap("resume", function() {
     setPause(false);
   });
+  function peer() {
+    if (game.mode !== "play" && game.mode !== "bowl") return;
+    if (!game.looking) {
+      setPause(true);
+      $("pause").hidden = true;
+      $("hud").hidden = true;
+      $("peer").hidden = false;
+      $("peerHint").hidden = false;
+    }
+    ctl.gesture = false;
+    startLook();
+  }
+  function unpeer() {
+    endLook(function() {
+      setPause(false);
+    });
+  }
+  tap("look", peer);
+  tap("keep", unpeer);
   function bank() {
     save.coins += game.got;
     game.got = 0;
@@ -6531,15 +6641,15 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
     ctl.flickDir = abs(B.vf) > 5 ? B.vf > 0 ? 1 : -1 : 0;
   }
   function move(x, y) {
-    if (game.mode !== "play" && game.mode !== "bowl" || !ctl.gesture) return;
-    var now = Date.now(), dx = x - lx, dy = y - ly, ref = clamp(sqrt(innerWidth * innerHeight) * 1.38, 480, 1150), sp = sqrt(dx * dx + dy * dy) / max(8, now - lt), w = clamp(sp / 0.45, 0.55, 1);
+    if (game.paused || game.mode !== "play" && game.mode !== "bowl" || !ctl.gesture) return;
+    var now2 = Date.now(), dx = x - lx, dy = y - ly, ref = clamp(sqrt(innerWidth * innerHeight) * 1.38, 480, 1150), sp = sqrt(dx * dx + dy * dy) / max(8, now2 - lt), w = clamp(sp / 0.45, 0.55, 1);
     if (dy * gy < 0 && abs(dy) > 3) {
       ctl.flickFace = game.face;
       aim();
     }
     lx = x;
     ly = y;
-    lt = now;
+    lt = now2;
     gx = gx * 0.7 + dx;
     gy = gy * 0.7 + dy;
     if (abs(gx) < abs(gy) * 0.35) dx *= 0.3;
@@ -6548,21 +6658,77 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
     ctl.pushL = clamp(ctl.pushL + dx * w * 36 / ref * ctl.flickFace, -MAXL, MAXL);
   }
   var np = { passive: false };
+  var pair = null;
+  var first = 0;
+  var push = [0, 0];
+  var hold = null;
+  function find(list, id) {
+    for (var i = 0; i < list.length; i++) if (list[i].identifier === id) return list[i];
+    return null;
+  }
+  function moved(e, p) {
+    var t = find(e.targetTouches, p.id);
+    return t && sqrt(Math.pow(t.clientX - p.x, 2) + Math.pow(t.clientY - p.y, 2)) > 14;
+  }
+  function grip(t) {
+    var x = 0, y = 0, i, n = t.length;
+    for (i = 0; i < n; i++) {
+      x += t[i].clientX / n;
+      y += t[i].clientY / n;
+    }
+    return n ? { n: n, x: x, y: y, d: n > 1 ? max(20, sqrt(Math.pow(t[0].clientX - t[1].clientX, 2) + Math.pow(t[0].clientY - t[1].clientY, 2))) : 0 } : null;
+  }
+  function drag(x, y) {
+    if (abs(x) + abs(y) > 2) $("peerHint").hidden = true;
+    turnLook(x, y);
+  }
   cv.addEventListener("touchstart", function(e) {
     e.preventDefault();
+    var t = e.targetTouches, c = e.changedTouches[0];
+    if (game.looking) {
+      hold = grip(t);
+      return;
+    }
+    if (t.length === e.changedTouches.length) {
+      first = Date.now();
+      push = [ctl.pushF, ctl.pushL];
+    }
+    pair = t.length > 1 && (game.paused || Date.now() - first < 250) ? [t[0], t[1]].map(function(q) {
+      return { id: q.identifier, x: q.clientX, y: q.clientY };
+    }) : null;
     if (ctl.touching && e.touches.length > e.changedTouches.length) return;
-    var t = e.changedTouches[0];
-    tid = t.identifier;
+    tid = c.identifier;
     ctl.touching = true;
-    down(t.clientX, t.clientY);
+    down(c.clientX, c.clientY);
   }, np);
   cv.addEventListener("touchmove", function(e) {
     e.preventDefault();
-    for (var i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === tid) move(e.changedTouches[i].clientX, e.changedTouches[i].clientY);
+    var t = find(e.changedTouches, tid), g;
+    if (!game.looking && pair && moved(e, pair[0]) && moved(e, pair[1])) {
+      pair = null;
+      if (!game.paused) {
+        ctl.pushF = push[0];
+        ctl.pushL = push[1];
+      }
+      peer();
+      hold = grip(e.targetTouches);
+    }
+    if (game.looking) {
+      g = grip(e.targetTouches);
+      if (hold && g && g.n === hold.n) {
+        drag(g.x - hold.x, g.y - hold.y);
+        if (g.d) zoomLook(hold.d / g.d);
+      }
+      hold = g;
+      return;
+    }
+    if (t) move(t.clientX, t.clientY);
   }, np);
   function tend(e) {
     audio();
-    for (var i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === tid) ctl.touching = false;
+    pair = null;
+    hold = grip(e.targetTouches);
+    if (find(e.changedTouches, tid)) ctl.touching = false;
   }
   cv.addEventListener("touchend", tend);
   cv.addEventListener("touchcancel", tend);
@@ -6578,12 +6744,30 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
     e.preventDefault();
   });
   cv.addEventListener("mousedown", function(e) {
+    if (e.button === 2) peer();
     ctl.mouse = true;
-    down(e.clientX, e.clientY);
+    if (game.looking) {
+      lx = e.clientX;
+      ly = e.clientY;
+    } else down(e.clientX, e.clientY);
   });
   window.addEventListener("mousemove", function(e) {
-    if (ctl.mouse) move(e.clientX, e.clientY);
+    if (!ctl.mouse) return;
+    if (game.looking) {
+      drag(e.clientX - lx, e.clientY - ly);
+      lx = e.clientX;
+      ly = e.clientY;
+    } else move(e.clientX, e.clientY);
   });
+  cv.addEventListener("contextmenu", function(e) {
+    e.preventDefault();
+  });
+  cv.addEventListener("wheel", function(e) {
+    if (game.looking) {
+      e.preventDefault();
+      zoomLook(Math.exp(clamp(e.deltaY, -60, 60) * 4e-3));
+    }
+  }, np);
   window.addEventListener("mouseup", function() {
     ctl.mouse = false;
   });
@@ -6591,7 +6775,8 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
     var k = e.keyCode;
     if (e.target.tagName === "INPUT") return;
     if (k === 27 || k === 80) {
-      if (game.mode === "play" || game.mode === "bowl") setPause(!game.paused);
+      if (game.looking) unpeer();
+      else if (game.mode === "play" || game.mode === "bowl") setPause(!game.paused);
       return;
     }
     if ([32, 37, 38, 39, 40, 65, 68, 83, 87].indexOf(k) < 0) return;
@@ -6849,10 +7034,10 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
   var fN = 0;
   var fT = 0;
   var sm = 1 / 60;
-  function frame(now) {
+  function frame(now2) {
     requestAnimationFrame(frame);
-    var dt = (now - last2) / 1e3;
-    last2 = now;
+    var dt = (now2 - last2) / 1e3;
+    last2 = now2;
     if (!(dt > 0) || dt > 0.5) return;
     if (!game.paused && game.mode === "play") {
       fN++;
@@ -6866,7 +7051,8 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
       }
     }
     sm = lerp(sm, min(dt, 0.05), 0.35);
-    if (!game.paused) step(sm);
+    if (game.looking) lookStep(sm);
+    else if (!game.paused) step(sm);
     render();
   }
   var ft = document.createElement("link");
