@@ -5,6 +5,8 @@ import {gl} from './gl.js';
 import {at,dot,norm,cross,mul,trans,rot} from './matrix.js';
 import {themeFor} from './themes.js';
 import {prepare} from './backdrop.js';
+import {guests} from './guests.js';
+import {hoppers} from './hoppers.js';
 import {models} from './models.js';
 import {rng,Builder} from './builder.js';
 import {PIECE} from './pieces.js';
@@ -28,7 +30,9 @@ export function makeLevel(num){
   L.seg.forEach(collisionBoxes);
   bakeTrack(b);
   decorate(r);
-  prepare(L.portals.filter(function(p){return !p.exit;}).map(function(p){return L.nodes[p.to].th;}).concat(game.theme));
+  var worlds=L.portals.filter(function(p){return !p.exit;}).map(function(p){return L.nodes[p.to].th;}).concat(game.theme);
+  worlds.forEach(function(T){T.guests=guests(num,T);});prepare(worlds);
+  L.cats=hoppers(num,game.theme.guests);
 }
 
 var LOOKS=['check','stripes','rows','chev','diag'];

@@ -31,7 +31,8 @@ There is no CI. Nothing builds or tests the game unless you do.
 - New ideas arrive gradually: `INTRO` in `src/plan.js` gives each kind of track its first level. Side quests and portals start later on. There will be many more levels than the hand-planned ones.
 - Vary the track: width, rails, surfaces, spirals, surprises.
 - Each world lasts five levels (`STAY` in `themes.js`), with a different landmark or track colour each level. Backdrops are paler than the track so that the way ahead stays easy to see. In landscape, about 0.3 of a thing's distance is as far above the player as it can reach and still fit on screen.
-- Pickles (grey tabby), Ruby (black cat) and Lego (tan and white dog) are modelled on real pets. Keep them looking like themselves, and never commit photos.
+- Pickles (grey tabby), Ruby (black cat) and Lego (tan and white dog) are modelled on real pets. Keep them looking like themselves, and cheerful: always smiling. Never commit photos.
+- Pets are surprises. `guests` picks who comes and what they do afresh each time a level loads. Usually one at a time, and only in their own room and two other worlds in each round of all the worlds. Cats may hop onto the track in any world: most are only for show, but from level 10 some are solid, always with room to get past.
 - Tapping the title five times opens a secret level jumper for playtesting. Keep it hidden, and out of saved progress.
 
 ## Finding your way around
@@ -43,7 +44,8 @@ There is no CI. Nothing builds or tests the game unless you do.
 | `builder`, `pieces`, `plan` | Laying track, one function per kind of track, which level gets what |
 | `level`, `bake`, `scenery`, `paths` | Putting a level together, turning it into meshes, trees and other fixed things, side quests and portals |
 | `objects`, `props` | Moving obstacles, crates and bowling pins |
-| `themes`, `scenes`, `landmarks`, `pets`, `floaters`, `shapes`, `backdrop` | The worlds: colours and lists, what is far away in each, famous landmarks, the pets, small things beside the track, building helpers, drawing it all around the player |
+| `themes`, `scenes`, `landmarks`, `floaters`, `shapes`, `backdrop` | The worlds: colours and lists, what is far away in each, famous landmarks, small things beside the track, building helpers, drawing it all around the player |
+| `pets`, `guests`, `visits`, `hoppers` | The pets: what they look like, who turns up on a level, what giant ones get up to, cats on the track |
 | `gl`, `mesh`, `matrix`, `render`, `models`, `skins`, `particles` | Drawing |
 | `hud`, `ui`, `update`, `transfer`, `playtest`, `save`, `sound`, `version`, `util` | Everything around the game |
 
@@ -63,7 +65,8 @@ A level is a path of nodes one unit apart; segment `i` joins node `i` to `i+1`. 
 - `node tests/levels.js 1 40`: a careful bot must finish each level. It finds broken levels, not hard ones.
 - `node tests/pieces.js loop,helix`: single kinds of track.
 - `node tests/sloppy.js 1,2,3,4 3`: a sloppy player's falls. It plays worse than a person, so only compare its numbers before and after a change.
-- `node tests/scenes.js 1,6,b8`: pictures of the worlds behind levels 1 and 6, and of level 8's bonus world. With no numbers, all of them.
+- `node tests/scenes.js 1,6,b8`: pictures of the worlds behind levels 1 and 6, and of level 8's bonus world. `2:lego:ride` brings a pet along. With no numbers, all of them.
+- In tests nobody turns up unless asked for with `G.pets(...)`, so that runs repeat.
 - `node tests/shot.js loop`, or `node tests/shot.js 7`: pictures of a piece or a level in `tests/out/`. Look at them after any visual change.
 
 The tests use desktop Chromium with software drawing. They cannot tell you how it feels or how fast it runs on a real iPad, so say so rather than claiming it.

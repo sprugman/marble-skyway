@@ -162,10 +162,10 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
 <div id="fade"></div>
 
 <script>
-/* Built from src/ by npm run build. Edit the files there, not this one. var VERSION=13 */
+/* Built from src/ by npm run build. Edit the files there, not this one. var VERSION=14 */
 (function() {
   // src/version.js
-  var VERSION = 13;
+  var VERSION = 14;
   [].forEach.call(document.querySelectorAll(".ver"), function(e) {
     e.innerHTML = "<span>Version " + VERSION + '</span><button class="pill upd">Update</button>';
   });
@@ -270,7 +270,7 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
     {
       name: "The big room",
       scene: "room",
-      spots: ["pickles", "ruby", "lego", "together"],
+      spots: ["toys"],
       top: "#fff3df",
       mid: "#fbe8d2",
       fog: "#f7e2cb",
@@ -389,7 +389,7 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
   }
   function themeFor(num) {
     var n = num - 1, turn = Math.floor(n / STAY);
-    return visit(WORLDS[turn % WORLDS.length], n % STAY + Math.floor(turn / WORLDS.length));
+    return visit(WORLDS[turn % WORLDS.length], n % STAY + STAY * Math.floor(turn / WORLDS.length));
   }
   function bonusFor(num, i) {
     return visit(BONUS[(Math.floor(num / 3) + i) % BONUS.length], num);
@@ -575,7 +575,7 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
       }
     },
     /* spin a [radius,y] profile (listed bottom to top) around y; col may be fn(row,column) */
-    lathe: function(pf, n, col, smooth, glow) {
+    lathe: function(pf, n, col, smooth2, glow) {
       var N = [], j, k, a0, a1, l, r, y, A, B2;
       for (j = 0; j < pf.length - 1; j++) {
         r = pf[j + 1][0] - pf[j][0];
@@ -588,8 +588,8 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
         return [x / l2, y2 / l2];
       }
       for (j = 0; j < pf.length - 1; j++) {
-        A = smooth ? nn(j) : N[j];
-        B2 = smooth ? nn(j + 1) : N[j];
+        A = smooth2 ? nn(j) : N[j];
+        B2 = smooth2 ? nn(j + 1) : N[j];
         for (k = 0; k < n; k++) {
           a0 = k / n * 2 * PI;
           a1 = (k + 1) / n * 2 * PI;
@@ -1107,222 +1107,6 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
     }
   }
 
-  // src/pets.js
-  function fur(m, x, y, z, rx, ry, rz, col, n) {
-    var R2 = Math.round;
-    n = n || 14;
-    var h = R2(n * 0.7);
-    blob(m, x, y, z, 1, rx, ry, rz, typeof col !== "function" ? col : function(j, k) {
-      var a = (k + 0.5) / n * 2 * PI, b = PI * (j + 0.5) / h;
-      return col(cos(a) * sin(b), -cos(b), sin(a) * sin(b));
-    }, 0.14, n, h);
-  }
-  function turned(x, y, z, ax, a) {
-    return mul(trans(x, y, z), rot(ax, a));
-  }
-  function sometimes(t, each, on) {
-    var q = t % each - (each - on);
-    return q < 0 ? 0 : sin(q / on * PI);
-  }
-  var CATS = {
-    pickles: { fur: "#969a9e", dark: "#63676d", pale: "#ece6da", ear: "#e3bfc0", nose: "#bd7f7c", eye: "#b9bd6a", rim: "#4b4e53", whisker: "#ffffff", bowl: "#3fae5a", name: "PICKLES", tag: "#ffc21a", collar: "#3fae5a", tabby: true },
-    ruby: { fur: "#2c2b35", dark: "#24232c", pale: "#34333f", ear: "#7d6670", nose: "#15141a", eye: "#bfe0c4", rim: "#121117", whisker: "#c9c9d4", bowl: "#e0304a", name: "RUBY", tag: "#ff4d6a", collar: "#e0304a" }
-  };
-  function cat(s, M, k, phase) {
-    var c = {}, q;
-    for (q in CATS[k]) c[q] = CATS[k][q].charAt && CATS[k][q].charAt(0) === "#" ? hex(CATS[k][q]) : CATS[k][q];
-    function coat(x, y, z) {
-      return c.tabby && (z < 0.55 && abs(sin(y * 9 + x * 1.5)) > 0.72) ? c.dark : c.fur;
-    }
-    function front(x, y, z) {
-      return z > 0.5 && abs(x) < 0.62 ? c.pale : coat(x, y, z);
-    }
-    function leg(m) {
-      m.lathe([[6.6, -39], [5.4, -28], [6, -12], [7.5, 0], [0, 6]], 10, function(j, i) {
-        return c.tabby && j === 1 ? c.dark : c.fur;
-      }, true);
-      fur(m, 0, -39, 4, 7.4, 5.2, 9.5, c.tabby ? mix(c.fur, c.pale, 0.6) : c.fur, 10);
-      [-3, 0, 3].forEach(function(x) {
-        m.box(x, -39, 13, 0.35, 2.2, 0.5, c.rim);
-      });
-    }
-    s.add(function(m) {
-      fur(m, 0, 32, -6, 24, 33, 26, coat, 18);
-      fur(m, -16, 17, -2, 13, 17, 21, coat, 14);
-      fur(m, 16, 17, -2, 13, 17, 21, coat, 14);
-      fur(m, 0, 47, 7, 17, 25, 15, front, 16);
-      fur(m, -17, 4, 18, 7, 5, 10, c.tabby ? mix(c.fur, c.pale, 0.4) : c.fur, 10);
-      fur(m, 17, 4, 18, 7, 5, 10, c.tabby ? mix(c.fur, c.pale, 0.4) : c.fur, 10);
-      within(m, turned(0, 67, 6, 0, 0.25), function() {
-        m.lathe([[14.4, -3], [15.4, -2.4], [15.4, 2], [14, 2.6]], 18, c.collar);
-      });
-      fur(m, 0, 61, 21, 4.2, 4.2, 1.4, c.tag, 12);
-      within(m, trans(9, 44, 17), leg);
-      if (!c.tabby) within(m, trans(-9, 44, 17), leg);
-    }, M);
-    if (c.tabby) s.add(leg, M, function(t) {
-      var w = sometimes(t + phase, 9, 3.4);
-      return mul(turned(-9, 44, 17, 0, -w * (1.75 + 0.3 * sin(t * 9))), rot(2, -w * 0.25));
-    });
-    s.add(function(m) {
-      var p = [], i, a;
-      for (i = 0; i <= 26; i++) {
-        a = i / 26;
-        p.push([sin(a * 2.6) * 34, 3 + a * a * 46, -a * 16 - cos(a * 2.6) * 4]);
-      }
-      p.forEach(function(v, i2) {
-        fur(m, v[0], v[1], v[2], 5.4 - i2 * 0.08, 5.6 - i2 * 0.08, 5.4 - i2 * 0.08, c.tabby && (i2 >> 1) % 3 === 0 || i2 > 23 ? c.dark : c.fur, 8);
-      });
-    }, M, function(t) {
-      return mul(turned(12, 4, -24, 1, 0.25 * sin(t * 1.1 + phase)), rot(2, 0.1 * sin(t * 1.7 + phase)));
-    });
-    function look(t) {
-      return mul(turned(0, 68, 8, 1, 0.38 * sin(t * 0.42 + phase) + 0.14 * sin(t * 1.3)), mul(rot(0, 0.1 + 0.07 * sin(t * 0.7 + phase)), rot(2, 0.13 * sin(t * 0.55 + phase * 2))));
-    }
-    s.add(function(m) {
-      fur(m, 0, 15, 1, 23.5, 20, 20, function(x, y, z) {
-        if (!c.tabby) return c.fur;
-        if (y > 0.25 && z > -0.2) return abs(sin(Math.atan2(x, y + 0.35) * 8.5)) > 0.6 ? c.dark : c.fur;
-        return abs(x) > 0.7 && abs(sin(y * 11)) > 0.75 ? c.dark : c.fur;
-      }, 26);
-      fur(m, -6, 7, 17, 8.6, 7, 8, c.pale, 12);
-      fur(m, 6, 7, 17, 8.6, 7, 8, c.pale, 12);
-      fur(m, 0, 1.5, 15.5, 7, 5, 7, c.pale, 10);
-      fur(m, 0, 14.5, 18.5, 4.6, 6, 5.4, c.tabby ? mix(c.fur, c.pale, 0.35) : c.fur, 10);
-      fur(m, 0, 11.6, 24, 3, 2.1, 1.8, c.nose, 8);
-      wire(m, [[0, 10, 25.2], [0, 6.6, 25.4], [-3.4, 4.4, 24.6]], 0.35, c.rim);
-      wire(m, [[0, 6.6, 25.4], [3.4, 4.4, 24.6]], 0.35, c.rim);
-      [-1, 1].forEach(function(e) {
-        if (c.tabby) fur(m, e * 9.6, 17.4, 15.6, 7.6, 7, 4, c.pale, 12);
-        fur(m, e * 9.6, 17.4, 16.6, 6.6, 6.2, 4, c.rim, 14);
-        blob(m, e * 9.6, 17.4, 17.5, 1, 5.8, 5.5, 4, c.eye, 0.55, 14);
-        blob(m, e * 9.4, 17.2, 20.2, 1, 2.3, 4, 1.7, [0.05, 0.05, 0.08], 0.2, 10);
-        blob(m, e * 9.4 - 1.6, 19.6, 21.3, 1, 1.2, 1.3, 0.8, WHITE, 1, 6);
-        within(m, mul(turned(e * 13.5, 27, -1, 2, -e * 0.32), rot(1, e * 0.25)), function() {
-          within(m, scaleM(1, 1, 0.5), function() {
-            m.lathe([[10.8, -3], [9.6, 6], [6, 16], [1.6, 24], [0, 25]], 12, c.fur, true);
-          });
-          within(m, mul(trans(0, -0.5, 2.7), scaleM(1, 1, 0.32)), function() {
-            m.lathe([[8, -1], [7, 6], [4.2, 14], [0, 21]], 10, c.ear, true);
-          });
-        });
-        [-0.16, 0.02, 0.2].forEach(function(a) {
-          beam(m, [e * 10, 7, 21], [e * 36, 7 + a * 34, 17], 0.22, c.whisker, 0.6);
-        });
-      });
-    }, M, look);
-    s.add(function(m) {
-      [-1, 1].forEach(function(e) {
-        fur(m, e * 9.6, 17.4, 17.6, 6.9, 6.5, 5, c.fur, 12);
-      });
-    }, M, function(t) {
-      return (t + phase) % 4.7 < 0.17 ? look(t) : null;
-    });
-    bowl(s, M, c.bowl, c.name, phase);
-  }
-  function dog(s, M, phase) {
-    var tan2 = hex("#e8c493"), cream = hex("#faeed9"), white = hex("#fbf5ea"), gold = hex("#dfa663"), dark = hex("#6b574b"), black = hex("#1d1a1e"), orange = hex("#f07a2a"), red = hex("#d8452e");
-    function woolly(x, y, z) {
-      return mix(cream, tan2, 0.4 + 0.2 * sin(y * 11 + x * 7) * cos(z * 9));
-    }
-    s.add(function(m) {
-      fur(m, 0, 31, -8, 25, 32, 27, woolly, 18);
-      fur(m, -17, 17, -3, 14, 17, 21, woolly, 14);
-      fur(m, 17, 17, -3, 14, 17, 21, woolly, 14);
-      fur(m, 0, 46, 8, 19, 25, 16, cream, 16);
-      [-1, 1].forEach(function(e) {
-        within(m, trans(e * 10, 44, 18), function() {
-          m.lathe([[8.4, -38], [7.6, -26], [7.6, -10], [8.6, 0], [0, 6]], 10, cream, true, 0.14);
-        });
-        fur(m, e * 10, 5, 23, 9.4, 6.4, 11, white, 12);
-        fur(m, e * 19, 5, 17, 8.4, 6, 11, white, 10);
-        [-3, 0, 3].forEach(function(x) {
-          m.box(e * 10 + x, 4, 33.6, 0.35, 2.2, 0.5, dark);
-        });
-      });
-      within(m, turned(0, 66, 7, 0, 0.25), function() {
-        m.lathe([[16.4, -5], [18.2, -3.6], [18.2, 2.6], [16, 4]], 22, function(j, k) {
-          return (j * 5 + k * 3) % 7 < 2 ? orange : (j + k) % 6 === 0 ? red : white;
-        }, false, 0.3);
-      });
-      within(m, turned(-7, 60, 25, 2, -0.12), function() {
-        for (var i = 0; i < 6; i++) for (var j = 0; j < 3; j++) m.box(j * 3 - 3, -i * 4.4, -i * 0.35, 1.55, 2.25, 0.8, (i * 2 + j * 3) % 5 < 2 ? orange : (i + j) % 4 === 0 ? red : white, 0.3);
-      });
-      fur(m, 5, 54, 27, 4.6, 5.6, 1.4, hex("#1f9fe0"), 14);
-    }, M);
-    s.add(function(m) {
-      [[0, 4, -2, 6], [1, 14, -7, 8], [2, 25, -9, 9.5], [1, 36, -6, 10], [-2, 45, 1, 9], [-3, 50, 8, 7]].forEach(function(p, i) {
-        fur(m, p[0], p[1], p[2], p[3] * 0.8, p[3], p[3], i % 2 ? gold : mix(gold, cream, 0.3), 10);
-      });
-    }, M, function(t) {
-      return mul(turned(0, 10, -33, 2, 0.55 * sin(t * (sometimes(t + phase, 7, 4) > 0 ? 9 : 3.5))), rot(0, -0.3));
-    });
-    function look(t) {
-      var tilt = sometimes(t + phase, 8, 3.5);
-      return mul(turned(0, 68, 9, 1, 0.3 * sin(t * 0.5 + phase)), mul(rot(0, 0.06), rot(2, 0.34 * tilt + 0.04 * sin(t * 1.1))));
-    }
-    s.add(function(m) {
-      fur(m, 0, 17, 0, 24, 20.5, 20, function(x, y, z) {
-        return z > 0.2 && abs(x) < 0.2 && y > -0.2 ? white : y > 0.78 ? cream : tan2;
-      }, 22);
-      [-10, -5, 0, 5, 10].forEach(function(x, i) {
-        fur(m, x, 33 + i % 2 * 2 - abs(x) * 0.25, 3, 6, 6, 8, i % 2 ? white : cream, 8);
-      });
-      fur(m, 0, 6, 15, 14.5, 10.5, 12.5, white, 16);
-      fur(m, -9, 4, 15, 8, 8.5, 9, white, 10);
-      fur(m, 9, 4, 15, 8, 8.5, 9, white, 10);
-      fur(m, 0, -2, 15, 9, 6.5, 9, white, 10);
-      fur(m, 0, 14, 16, 5.4, 7, 7, white, 10);
-      fur(m, 0, 11.4, 26.6, 5, 4, 3.4, black, 12);
-      blob(m, -1.6, 13.6, 29, 1, 1.4, 0.9, 0.8, WHITE, 0.7, 6);
-      wire(m, [[-6, 3.4, 26], [-3, 2.2, 27.2], [0, 3.8, 27.6], [3, 2.2, 27.2], [6, 3.4, 26]], 0.55, black);
-      fur(m, 0, 1.4, 26, 2.6, 2.4, 1.6, hex("#f08a94"), 8);
-      [-1, 1].forEach(function(e) {
-        fur(m, e * 10, 18.6, 15.4, 5.4, 5.2, 4.2, dark, 12);
-        fur(m, e * 10, 18.6, 16.6, 4.5, 4.4, 4, hex("#2c1a14"), 12);
-        blob(m, e * 10 - 1.4, 20.5, 20, 1, 1.3, 1.4, 0.8, WHITE, 1, 6);
-        fur(m, e * 18, 9, 9, 8, 10, 9, cream, 10);
-        fur(m, e * 15, 2, 11, 7, 7, 8, white, 10);
-        within(m, turned(e * 22, 24, -1, 2, e * 0.16), function() {
-          fur(m, 0, -11, 0, 6.6, 17, 12.5, function(x, y, z) {
-            return y < -0.5 ? mix(tan2, dark, 0.55) : y > 0.4 ? gold : tan2;
-          }, 14);
-          [[-6, -23, -3], [0, -26, 3], [5, -22, 8]].forEach(function(q, i) {
-            fur(m, 0, q[1], q[0] + 1, 4.6, 9 + i % 2 * 2, 5.4, i % 2 ? dark : mix(tan2, dark, 0.7), 8);
-          });
-        });
-      });
-    }, M, look);
-    s.add(function(m) {
-      [-1, 1].forEach(function(e) {
-        fur(m, e * 10, 18.6, 17, 5, 4.9, 4.4, tan2, 10);
-      });
-    }, M, function(t) {
-      return (t + phase) % 5.3 < 0.17 ? look(t) : null;
-    });
-    bowl(s, M, hex("#2f86e0"), "LEGO", phase);
-  }
-  function bowl(s, M, col, name) {
-    s.add(function(m) {
-      within(m, trans(-66, 0, 24), function() {
-        m.lathe([[26, 0], [31, 2], [27.5, 22], [26, 23.5], [23.5, 22], [21, 12], [0, 12]], 26, col, true);
-        m.lathe([[21.5, 13], [14, 18.5], [0, 20]], 14, hex("#8a5a35"), true);
-        label(m, name, 0, 5.6, 30, 1.9 - max(0, name.length - 5) * 0.16, WHITE, 28.5);
-      });
-    }, M);
-  }
-  var PETS = {
-    pickles: function(s, M, phase) {
-      cat(s, M, "pickles", phase);
-    },
-    ruby: function(s, M, phase) {
-      cat(s, M, "ruby", phase);
-    },
-    lego: function(s, M, phase) {
-      dog(s, M, phase);
-    }
-  };
-
   // src/scenes.js
   function spot(a, d, y, s, turn) {
     return mul(trans(sin(a) * d, y || 0, -cos(a) * d), mul(rot(1, -a + (turn || 0)), scaleM(s || 1, s || 1, s || 1)));
@@ -1436,14 +1220,6 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
         wire(m, [[0, 38, 52], [12, 30, 84], [-10, 14, 120], [8, 2, 150]], 5, hex("#fff0c4"));
       }, spot(0, 300, 0, 1));
     },
-    pickles: pets("pickles", ["ruby", "lego"]),
-    ruby: pets("ruby", ["lego", "pickles"]),
-    lego: pets("lego", ["pickles", "ruby"]),
-    together: function(s) {
-      PETS.lego(s, spot(0.04, 315, 0, 1.24), 1);
-      PETS.pickles(s, spot(-0.5, 300, 0, 1.15, 0.2), 4);
-      PETS.ruby(s, spot(0.6, 295, 0, 1.15, -0.15), 0);
-    },
     saturn: function(s) {
       s.add(function(m) {
         m.lathe([0, 0.16, 0.3, 0.42, 0.55, 0.68, 0.8, 0.9, 1].map(function(q) {
@@ -1474,13 +1250,6 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
       });
     }
   };
-  function pets(first, others) {
-    return function(s) {
-      PETS[first](s, spot(-0.13, 300, 0, 1.27, 0.05), 0);
-      PETS[others[0]](s, spot(1.5, 320, 0, 1.27), 3);
-      PETS[others[1]](s, spot(-1.7, 320, 0, 1.27), 6);
-    };
-  }
   function fish(m, col, belly, big) {
     var n = big ? 26 : 14, h = big ? 16 : 9;
     blob(m, 0, 0, 0, 1, 34, 20, 13, function(j, k) {
@@ -2439,6 +2208,10 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
         puff(0.06, 2600, 0.5);
       }
     },
+    meow: function(k) {
+      tone(520 * k, 0.12, "triangle", 0.13, 820 * k);
+      tone(820 * k, 0.26, "triangle", 0.13, 480 * k, 0.1);
+    },
     check: function() {
       [659, 880].forEach(function(f, i) {
         tone(f, 0.25, "triangle", 0.2, 0, i * 0.1);
@@ -2605,22 +2378,444 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
   gl.bindBuffer(gl.ARRAY_BUFFER, fullBuf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0]), gl.STATIC_DRAW);
 
+  // src/pets.js
+  function fur(m, x, y, z, rx, ry, rz, col, n) {
+    var R2 = Math.round;
+    n = n || 14;
+    var h = R2(n * 0.7);
+    blob(m, x, y, z, 1, rx, ry, rz, typeof col !== "function" ? col : function(j, k) {
+      var a = (k + 0.5) / n * 2 * PI, b = PI * (j + 0.5) / h;
+      return col(cos(a) * sin(b), -cos(b), sin(a) * sin(b));
+    }, 0.14, n, h);
+  }
+  function turned(x, y, z, ax, a) {
+    return mul(trans(x, y, z), rot(ax, a));
+  }
+  function sometimes(t, each, on) {
+    var q = t % each - (each - on);
+    return q < 0 ? 0 : sin(q / on * PI);
+  }
+  function following(s, at2, phase) {
+    return { add: function(fn, M, move2) {
+      s.add(fn, null, function(t) {
+        var g = at2(t), w, h;
+        if (!g) return null;
+        w = move2 ? move2(t) : null;
+        if (move2 && !w) return null;
+        h = sometimes(t + phase * 1.7, 7, 1.3) > 0 ? abs(sin(((t + phase * 1.7) % 7 - 5.7) / 1.3 * 2 * PI)) * 9 : 0;
+        g = mul(g, mul(trans(0, h, 0), rot(2, 0.035 * sin(t * 2.1 + phase))));
+        return w ? mul(g, w) : g;
+      });
+    } };
+  }
+  function smiling(t, phase) {
+    return sometimes(t + phase, 6.5, 1.7) > 0;
+  }
+  function blinking(t, phase) {
+    return smiling(t, phase) || (t + phase) % 4.7 < 0.17;
+  }
+  function smileArc(m, x, y, z, w, col) {
+    wire(m, [[x - w, y - 1.8, z - 1.2], [x - w * 0.62, y + 0.8, z], [x, y + 1.9, z + 0.5], [x + w * 0.62, y + 0.8, z], [x + w, y - 1.8, z - 1.2]], 0.62, col);
+  }
+  var CATS = {
+    pickles: { fur: "#969a9e", dark: "#63676d", pale: "#ece6da", ear: "#e3bfc0", nose: "#bd7f7c", eye: "#b9bd6a", rim: "#4b4e53", whisker: "#ffffff", bowl: "#3fae5a", name: "PICKLES", tag: "#ffc21a", collar: "#3fae5a", tabby: true },
+    ruby: { fur: "#2c2b35", dark: "#24232c", pale: "#34333f", ear: "#7d6670", nose: "#15141a", eye: "#bfe0c4", rim: "#121117", whisker: "#c9c9d4", bowl: "#e0304a", name: "RUBY", tag: "#ff4d6a", collar: "#e0304a" }
+  };
+  function cat(scene, at2, k, phase, fed) {
+    var s = following(scene, at2, phase), M = null;
+    var c = {}, q;
+    for (q in CATS[k]) c[q] = CATS[k][q].charAt && CATS[k][q].charAt(0) === "#" ? hex(CATS[k][q]) : CATS[k][q];
+    function coat(x, y, z) {
+      return c.tabby && (z < 0.55 && abs(sin(y * 9 + x * 1.5)) > 0.72) ? c.dark : c.fur;
+    }
+    function front(x, y, z) {
+      return z > 0.5 && abs(x) < 0.62 ? c.pale : coat(x, y, z);
+    }
+    function leg(m) {
+      m.lathe([[6.6, -39], [5.4, -28], [6, -12], [7.5, 0], [0, 6]], 10, function(j, i) {
+        return c.tabby && j === 1 ? c.dark : c.fur;
+      }, true);
+      fur(m, 0, -39, 4, 7.4, 5.2, 9.5, c.tabby ? mix(c.fur, c.pale, 0.6) : c.fur, 10);
+      [-3, 0, 3].forEach(function(x) {
+        m.box(x, -39, 13, 0.35, 2.2, 0.5, c.rim);
+      });
+    }
+    s.add(function(m) {
+      fur(m, 0, 32, -6, 24, 33, 26, coat, 18);
+      fur(m, -16, 17, -2, 13, 17, 21, coat, 14);
+      fur(m, 16, 17, -2, 13, 17, 21, coat, 14);
+      fur(m, 0, 47, 7, 17, 25, 15, front, 16);
+      fur(m, -17, 4, 18, 7, 5, 10, c.tabby ? mix(c.fur, c.pale, 0.4) : c.fur, 10);
+      fur(m, 17, 4, 18, 7, 5, 10, c.tabby ? mix(c.fur, c.pale, 0.4) : c.fur, 10);
+      within(m, turned(0, 67, 6, 0, 0.25), function() {
+        m.lathe([[14.4, -3], [15.4, -2.4], [15.4, 2], [14, 2.6]], 18, c.collar);
+      });
+      fur(m, 0, 61, 21, 4.2, 4.2, 1.4, c.tag, 12);
+      within(m, trans(9, 44, 17), leg);
+      if (!c.tabby) within(m, trans(-9, 44, 17), leg);
+    }, M);
+    if (c.tabby) s.add(leg, M, function(t) {
+      var w = sometimes(t + phase, 6.5, 3);
+      return mul(turned(-9, 44, 17, 0, -w * (1.75 + 0.3 * sin(t * 9))), rot(2, -w * 0.25));
+    });
+    s.add(function(m) {
+      var p = [], i, a;
+      for (i = 0; i <= 26; i++) {
+        a = i / 26;
+        p.push([sin(a * 2.6) * 34, 3 + a * a * 46, -a * 16 - cos(a * 2.6) * 4]);
+      }
+      p.forEach(function(v, i2) {
+        fur(m, v[0], v[1], v[2], 5.4 - i2 * 0.08, 5.6 - i2 * 0.08, 5.4 - i2 * 0.08, c.tabby && (i2 >> 1) % 3 === 0 || i2 > 23 ? c.dark : c.fur, 8);
+      });
+    }, M, function(t) {
+      return mul(turned(12, 4, -24, 1, 0.32 * sin(t * 1.9 + phase)), rot(2, 0.14 * sin(t * 2.3 + phase)));
+    });
+    function look(t) {
+      return mul(turned(0, 68, 8, 1, 0.24 * sin(t * 0.5 + phase) + 0.1 * sin(t * 1.3)), mul(rot(0, 0.1 + 0.07 * sin(t * 0.7 + phase)), rot(2, 0.13 * sin(t * 0.55 + phase * 2))));
+    }
+    s.add(function(m) {
+      fur(m, 0, 15, 1, 23.5, 20, 20, function(x, y, z) {
+        if (!c.tabby) return c.fur;
+        if (y > 0.25 && z > -0.2) return abs(sin(Math.atan2(x, y + 0.35) * 8.5)) > 0.6 ? c.dark : c.fur;
+        return abs(x) > 0.7 && abs(sin(y * 11)) > 0.75 ? c.dark : c.fur;
+      }, 26);
+      fur(m, -6, 7, 17, 8.6, 7, 8, c.pale, 12);
+      fur(m, 6, 7, 17, 8.6, 7, 8, c.pale, 12);
+      fur(m, 0, -1.6, 14.5, 7, 5, 7, c.pale, 10);
+      fur(m, 0, 3.8, 20.4, 5.2, 4.4, 4.4, hex("#7a2436"), 12);
+      fur(m, 0, 1.4, 22, 3.5, 2.3, 3.1, hex("#ff8f9e"), 10);
+      if (c.tabby) [-1, 1].forEach(function(e) {
+        fur(m, e * 14.6, 9.6, 13.4, 3.6, 2.4, 3, hex("#e9b3b0"), 8);
+      });
+      fur(m, 0, 14.5, 18.5, 4.6, 6, 5.4, c.tabby ? mix(c.fur, c.pale, 0.35) : c.fur, 10);
+      fur(m, 0, 11.6, 24, 3, 2.1, 1.8, c.nose, 8);
+      [-1, 1].forEach(function(e) {
+        wire(m, [[0, 10, 25], [0, 7.4, 24.9], [e * 3, 5.3, 25], [e * 6.6, 5.4, 25.2], [e * 9.8, 7.6, 24.6], [e * 12, 10.8, 23]], 0.5, c.rim);
+      });
+      [-1, 1].forEach(function(e) {
+        if (c.tabby) fur(m, e * 9.6, 17.4, 15.6, 7.6, 7, 4, c.pale, 12);
+        fur(m, e * 9.6, 17.4, 16.6, 6.6, 6.2, 4, c.rim, 14);
+        blob(m, e * 9.6, 17.4, 17.5, 1, 5.8, 5.5, 4, c.eye, 0.55, 14);
+        blob(m, e * 9.3, 17.4, 19.9, 1, 3.7, 4.3, 1.9, [0.05, 0.05, 0.08], 0.2, 12);
+        blob(m, e * 9.3 - 1.5, 19.7, 21.2, 1, 1.5, 1.6, 0.9, WHITE, 1, 7);
+        blob(m, e * 9.3 + 1.5, 15.7, 21.4, 1, 0.7, 0.7, 0.5, WHITE, 1, 5);
+        within(m, mul(turned(e * 13.5, 27, -1, 2, -e * 0.32), rot(1, e * 0.25)), function() {
+          within(m, scaleM(1, 1, 0.5), function() {
+            m.lathe([[10.8, -3], [9.6, 6], [6, 16], [1.6, 24], [0, 25]], 12, c.fur, true);
+          });
+          within(m, mul(trans(0, -0.5, 2.7), scaleM(1, 1, 0.32)), function() {
+            m.lathe([[8, -1], [7, 6], [4.2, 14], [0, 21]], 10, c.ear, true);
+          });
+        });
+        [-0.16, 0.02, 0.2].forEach(function(a) {
+          beam(m, [e * 10, 7, 21], [e * 36, 7 + a * 34, 17], 0.22, c.whisker, 0.6);
+        });
+      });
+    }, M, look);
+    s.add(function(m) {
+      [-1, 1].forEach(function(e) {
+        fur(m, e * 9.6, 17.4, 17.6, 7, 6.7, 6.2, c.fur, 14);
+        smileArc(m, e * 9.6, 17.2, 23.8, 5, c.tabby ? c.rim : c.whisker);
+      });
+    }, M, function(t) {
+      return blinking(t, phase) ? look(t) : null;
+    });
+    if (fed) bowl(scene, at2, c.bowl, c.name);
+  }
+  function dog(scene, at2, phase, fed) {
+    var s = following(scene, at2, phase), M = null;
+    var tan2 = hex("#e8c493"), cream = hex("#faeed9"), white = hex("#fbf5ea"), gold = hex("#dfa663"), dark = hex("#6b574b"), black = hex("#1d1a1e"), orange = hex("#f07a2a"), red = hex("#d8452e");
+    function woolly(x, y, z) {
+      return mix(cream, tan2, 0.4 + 0.2 * sin(y * 11 + x * 7) * cos(z * 9));
+    }
+    s.add(function(m) {
+      fur(m, 0, 31, -8, 25, 32, 27, woolly, 18);
+      fur(m, -17, 17, -3, 14, 17, 21, woolly, 14);
+      fur(m, 17, 17, -3, 14, 17, 21, woolly, 14);
+      fur(m, 0, 46, 8, 19, 25, 16, cream, 16);
+      [-1, 1].forEach(function(e) {
+        within(m, trans(e * 10, 44, 18), function() {
+          m.lathe([[8.4, -38], [7.6, -26], [7.6, -10], [8.6, 0], [0, 6]], 10, cream, true, 0.14);
+        });
+        fur(m, e * 10, 5, 23, 9.4, 6.4, 11, white, 12);
+        fur(m, e * 19, 5, 17, 8.4, 6, 11, white, 10);
+        [-3, 0, 3].forEach(function(x) {
+          m.box(e * 10 + x, 4, 33.6, 0.35, 2.2, 0.5, dark);
+        });
+      });
+      within(m, turned(0, 66, 7, 0, 0.25), function() {
+        m.lathe([[16.4, -5], [18.2, -3.6], [18.2, 2.6], [16, 4]], 22, function(j, k) {
+          return (j * 5 + k * 3) % 7 < 2 ? orange : (j + k) % 6 === 0 ? red : white;
+        }, false, 0.3);
+      });
+      within(m, turned(-7, 60, 25, 2, -0.12), function() {
+        for (var i = 0; i < 6; i++) for (var j = 0; j < 3; j++) m.box(j * 3 - 3, -i * 4.4, -i * 0.35, 1.55, 2.25, 0.8, (i * 2 + j * 3) % 5 < 2 ? orange : (i + j) % 4 === 0 ? red : white, 0.3);
+      });
+      fur(m, 5, 54, 27, 4.6, 5.6, 1.4, hex("#1f9fe0"), 14);
+    }, M);
+    s.add(function(m) {
+      [[0, 4, -2, 6], [1, 14, -7, 8], [2, 25, -9, 9.5], [1, 36, -6, 10], [-2, 45, 1, 9], [-3, 50, 8, 7]].forEach(function(p, i) {
+        fur(m, p[0], p[1], p[2], p[3] * 0.8, p[3], p[3], i % 2 ? gold : mix(gold, cream, 0.3), 10);
+      });
+    }, M, function(t) {
+      return mul(turned(0, 10, -33, 2, 0.55 * sin(t * 8)), rot(0, -0.3));
+    });
+    function look(t) {
+      var tilt = sometimes(t + phase, 8, 3.5);
+      return mul(turned(0, 68, 9, 1, 0.3 * sin(t * 0.5 + phase)), mul(rot(0, 0.06), rot(2, 0.34 * tilt + 0.04 * sin(t * 1.1))));
+    }
+    s.add(function(m) {
+      fur(m, 0, 17, 0, 24, 20.5, 20, function(x, y, z) {
+        return z > 0.2 && abs(x) < 0.2 && y > -0.2 ? white : y > 0.78 ? cream : tan2;
+      }, 22);
+      [-10, -5, 0, 5, 10].forEach(function(x, i) {
+        fur(m, x, 33 + i % 2 * 2 - abs(x) * 0.25, 3, 6, 6, 8, i % 2 ? white : cream, 8);
+      });
+      fur(m, 0, 6, 15, 14.5, 10.5, 12.5, white, 16);
+      fur(m, -9, 4, 15, 8, 8.5, 9, white, 10);
+      fur(m, 9, 4, 15, 8, 8.5, 9, white, 10);
+      fur(m, 0, -5, 13, 9.5, 6, 9, white, 10);
+      fur(m, 0, -0.4, 21.6, 7.6, 5.2, 5, hex("#7a2436"), 12);
+      fur(m, 1, -4.6, 25.4, 4, 5.6, 2, hex("#ff8f9e"), 10);
+      fur(m, 0, 14, 16, 5.4, 7, 7, white, 10);
+      fur(m, 0, 11.4, 26.6, 5, 4, 3.4, black, 12);
+      blob(m, -1.6, 13.6, 29, 1, 1.4, 0.9, 0.8, WHITE, 0.7, 6);
+      [-1, 1].forEach(function(e) {
+        wire(m, [[0, 8, 28], [0, 4.2, 28], [e * 4, 1.6, 27.4], [e * 8.4, 2, 25.8], [e * 12.4, 5.2, 24.2], [e * 15, 9.4, 21.4]], 0.7, black);
+      });
+      [-1, 1].forEach(function(e) {
+        fur(m, e * 10, 18.6, 15.4, 5.9, 5.7, 4.2, dark, 12);
+        fur(m, e * 10, 18.6, 16.6, 5, 4.9, 4, hex("#2c1a14"), 12);
+        blob(m, e * 10 - 1.5, 20.6, 20, 1, 1.6, 1.7, 0.9, WHITE, 1, 7);
+        blob(m, e * 10 + 1.6, 16.8, 20.2, 1, 0.8, 0.8, 0.5, WHITE, 1, 5);
+        fur(m, e * 18, 9, 9, 8, 10, 9, cream, 10);
+        fur(m, e * 15, 2, 11, 7, 7, 8, white, 10);
+        within(m, turned(e * 22, 24, -1, 2, e * 0.16), function() {
+          fur(m, 0, -11, 0, 6.6, 17, 12.5, function(x, y, z) {
+            return y < -0.5 ? mix(tan2, dark, 0.55) : y > 0.4 ? gold : tan2;
+          }, 14);
+          [[-6, -23, -3], [0, -26, 3], [5, -22, 8]].forEach(function(q, i) {
+            fur(m, 0, q[1], q[0] + 1, 4.6, 9 + i % 2 * 2, 5.4, i % 2 ? dark : mix(tan2, dark, 0.7), 8);
+          });
+        });
+      });
+    }, M, look);
+    s.add(function(m) {
+      [-1, 1].forEach(function(e) {
+        fur(m, e * 10, 18.6, 17, 5.8, 5.8, 6, tan2, 14);
+        smileArc(m, e * 10, 18.2, 22.9, 4.6, dark);
+      });
+    }, M, function(t) {
+      return blinking(t, phase) ? look(t) : null;
+    });
+    if (fed) bowl(scene, at2, hex("#2f86e0"), "LEGO");
+  }
+  function bowl(s, at2, col, name) {
+    s.add(function(m) {
+      within(m, trans(-66, 0, 24), function() {
+        m.lathe([[26, 0], [31, 2], [27.5, 22], [26, 23.5], [23.5, 22], [21, 12], [0, 12]], 26, col, true);
+        m.lathe([[21.5, 13], [14, 18.5], [0, 20]], 14, hex("#8a5a35"), true);
+        label(m, name, 0, 5.6, 30, 1.9 - max(0, name.length - 5) * 0.16, WHITE, 28.5);
+      });
+    }, null, at2);
+  }
+  var PETS = {
+    /* scene, at, where in their moves to start, and whether to bring the bowl */
+    pickles: function(s, at2, phase, fed) {
+      cat(s, at2, "pickles", phase, fed);
+    },
+    ruby: function(s, at2, phase, fed) {
+      cat(s, at2, "ruby", phase, fed);
+    },
+    lego: dog
+  };
+
+  // src/visits.js
+  function smooth(q) {
+    q = max(0, min(1, q));
+    return q * q * (3 - 2 * q);
+  }
+  function still(M) {
+    return function() {
+      return M;
+    };
+  }
+  var SEATS = {
+    /* what they sit on, with the top at height y */
+    islands: { y: 50, add: function(m) {
+      isle(m, 46, 64, hex("#7bcf52"), hex("#9a7352"), Math.random);
+    } },
+    candy: { y: 15, add: function(m) {
+      m.lathe([[38, -15], [46, -10], [47, -4], [40, 0], [0, 0]], 22, function(j, k) {
+        return j > 2 ? hex("#fff3f8") : k % 2 ? hex("#ff8fc0") : hex("#ffd1e4");
+      }, true, 0.25);
+    } },
+    bay: { y: 9, add: function(m) {
+      hill(m, 0, -13, 0, 74, 14, hex("#f0dba4"), 16);
+    } },
+    desert: { y: 16, add: function(m) {
+      hill(m, 0, -20, 0, 110, 21, hex("#f2c383"), 16);
+    } }
+  };
+  var HIDES = {
+    /* what they hide behind; the ground hides the rest */
+    islands: function(m) {
+      puffs(m, -14, 8, 34, 7, WHITE);
+      puffs(m, 24, 5, 42, 6, WHITE);
+    },
+    bay: function(m) {
+      m.lathe([[62, 0.6], [54, 0.7]], 24, WHITE, false, 0.6);
+      m.lathe([[46, 0.7], [40, 0.8]], 24, WHITE, false, 0.6);
+    },
+    desert: function(m) {
+      hill(m, 0, -3, 52, 74, 40, hex("#f0bb7c"), 14);
+    },
+    candy: function(m) {
+      hill(m, 0, -3, 52, 70, 42, hex("#a8efd2"), 14);
+    },
+    city: function(m) {
+      var r = function() {
+        return 0.2 + 0.79 * Math.random();
+      };
+      tower(m, -24, 0, 46, 23, 42, 14, hex("#373c86"), true, r);
+      tower(m, 24, 0, 44, 20, 54, 14, hex("#2b3170"), true, r);
+    },
+    room: function(m) {
+      var c = hex("#cf9d63"), d = hex("#b98650");
+      m.box(0, 28, 46, 48, 28, 1.5, c);
+      m.box(0, 28, -46, 48, 28, 1.5, d);
+      [-1, 1].forEach(function(e) {
+        m.box(e * 48, 28, 0, 1.5, 28, 46, d);
+        sheet(m, [e * 48, 56, 46], [e * 48, 56, -46], [e * 76, 44, -46], [e * 76, 44, 46], mix(c, WHITE, 0.15));
+      });
+      sheet(m, [-48, 56, 46], [48, 56, 46], [48, 38, 68], [-48, 38, 68], mix(c, WHITE, 0.25));
+    }
+  };
+  var RIDES = {
+    /* the thing, how high the seat is, their size on it, and its way round: distance, height, seconds */
+    islands: [whale, 14, 0.42, 250, 108, 48],
+    bay: [function(m) {
+      within(m, scaleM(2.6, 2.6, 2.6), function() {
+        boat(m, hex("#e8574a"), hex("#ffd23a"));
+      });
+    }, 12, 0.42, 215, 0, 54, -14],
+    desert: [carpet, 3, 0.62, 240, 50, 40],
+    candy: [donut, 11, 0.55, 240, 52, 44],
+    city: [carpet, 3, 0.62, 240, 68, 40],
+    space: [saucer, 12, 0.6, 240, -14, 36],
+    room: [function(m) {
+      m.lathe([[0, 1], [40, 1], [42, 4], [42, 13], [38, 16], [0, 16.5]], 28, function(j, k) {
+        return j === 2 ? hex("#4a5060") : hex("#eceff5");
+      }, false, 0.1);
+      blob(m, 30, 16, 0, 3, 1, 0.5, 1, hex("#3fd07a"), 1, 8);
+      m.lathe([[30, 16.8], [28, 17]], 24, hex("#b9c0cf"));
+    }, 16, 0.95, 250, 0, 38]
+    /* robot vacuum */
+  };
+  function carpet(m) {
+    var a = hex("#c8315a"), b = hex("#ffc84a"), i, x, w;
+    function y(x2) {
+      return 3 * sin(x2 * 0.09);
+    }
+    for (i = 0; i < 12; i++) {
+      x = -54 + i * 9;
+      w = 9;
+      [[-34, -27, b], [-27, 27, i % 4 === 1 ? hex("#4a5bd0") : i % 2 ? mix(a, WHITE, 0.18) : a], [27, 34, b]].forEach(function(s) {
+        sheet(m, [x, y(x), s[1]], [x + w, y(x + w), s[1]], [x + w, y(x + w), s[0]], [x, y(x), s[0]], i === 0 || i === 11 ? b : s[2], 0.25);
+      });
+    }
+    [-1, 1].forEach(function(e) {
+      for (i = -4; i < 5; i++) wire(m, [[e * 54, y(e * 54), i * 7.6], [e * 62, y(e * 54) - 2, i * 7.6]], 0.8, b, 0.3);
+    });
+  }
+  function donut(m) {
+    m.lathe([[12, 0], [18, 10], [32, 14], [46, 8], [50, -2], [44, -11], [30, -14], [17, -9], [12, 0]].reverse(), 26, function(j) {
+      return j > 4 ? hex("#ff8fc0") : hex("#e0a45e");
+    }, true, 0.2);
+    for (var i = 0; i < 40; i++) {
+      var a = i * 2.4, r = 24 + i * 7 % 18;
+      within(m, put(cos(a) * r, 13.4, sin(a) * r, a), function() {
+        m.box(0, 0, 0, 2.6, 0.8, 0.9, hex(["#ffffff", "#ffe04a", "#6fd3ff", "#8b5cf0"][i % 4]), 0.4);
+      });
+    }
+  }
+  function saucer(m) {
+    m.lathe([[0, -9], [20, -9], [52, 1], [26, 11], [0, 12]], 28, hex("#c9d2ee"), false, 0.2);
+    for (var i = 0; i < 12; i++) blob(m, cos(i * PI / 6) * 40, -4, sin(i * PI / 6) * 40, 3.4, 1, 1, 1, hex(i % 2 ? "#ffe04a" : "#ff6fa8"), 1, 7);
+  }
+  var ACTS = {
+    sit: function(s, where, g, pet) {
+      var seat = SEATS[where], room2 = where === "room", a = room2 ? g.side * 0.17 - 0.02 : g.side * 0.36, y = seat ? seat.y : 0, k = room2 ? 1.27 : 1.05, M = spot(a, room2 ? 300 : 285, y, 1, -a * 0.5);
+      if (seat) s.add(seat.add, M);
+      pet(still(mul(M, scaleM(k, k, k))), room2);
+    },
+    /* up for a look, then down again */
+    peek: function(s, where, g, pet) {
+      var a = g.side * (where === "room" ? 0.24 : 0.34), M = spot(a, 270, 0, 1.12, -a * 0.4);
+      s.add(HIDES[where], M);
+      pet(function(t) {
+        var q = (t + g.wait) % 9.5, up2 = calm ? 1 : smooth((q - 1.6) / 0.7) - smooth((q - 8) / 0.6);
+        return up2 < 0.01 ? null : mul(M, mul(trans(0, -122 + up2 * (where === "room" || where === "bay" ? 92 : 112), -2), rot(2, 0.1 * sin(t * 1.6))));
+      });
+    },
+    balloon: function(s, where, g, pet, high) {
+      function at2(t) {
+        return mul(spot(g.side * (0.36 + 0.2 * cos(t * 0.13 + g.wait * 0.2)), 225, high - 34 + 9 * sin(t * 0.55 + g.wait), 0.55), rot(2, 0.1 * sin(t * 0.9)));
+      }
+      pet(at2);
+      s.add(function(m) {
+        [[-34, 176, -4, "#ff4d6a"], [2, 206, -10, "#ffc21a"], [36, 172, 2, "#4f8fe0"], [-8, 166, 12, "#6fd08a"]].forEach(function(b) {
+          within(m, trans(b[0], b[1], b[2]), function() {
+            m.lathe([[0, -27], [6, -24], [20, -8], [24, 8], [20, 22], [10, 30], [0, 32]], 18, hex(b[3]), true, 0.25);
+            blob(m, -9, 15, 17, 4, 1, 1.5, 0.6, WHITE, 0.9, 7);
+            m.lathe([[5, -31], [0, -26]], 8, hex(b[3]));
+          });
+          wire(m, [[b[0], b[1] - 28, b[2]], [b[0] * 0.4, b[1] * 0.62 + 20, b[2] - 6], [0, 62, -12]], 0.7, WHITE, 0.6);
+        });
+      }, null, at2);
+    },
+    ride: function(s, where, g, pet) {
+      var r = RIDES[where], go2 = circling(r[3], r[4], r[5], (-0.7 - g.wait * 0.25) * g.side, 1, where === "room" ? 0 : 5);
+      function at2(t) {
+        var M = go2(g.side > 0 ? t : -t);
+        return mul(M, rot(2, 0.05 * sin(t * 1.3)));
+      }
+      if (g.side < 0) s.add(function(m) {
+        within(m, rot(1, PI), r[0]);
+      }, null, at2);
+      else s.add(r[0], null, at2);
+      pet(function(t) {
+        return mul(at2(t), mul(trans(r[6] || 0, r[1], 0), scaleM(r[2], r[2], r[2])));
+      });
+    }
+  };
+  function visit2(s, where, g) {
+    ACTS[g.act](s, where, g, function(at2, bowl3) {
+      PETS[g.who](s, at2, g.wait, bowl3);
+    }, s.high);
+  }
+
   // src/backdrop.js
   var SLIDE = 0.12;
   var MOST = 60;
   var kept = {};
   function key(T) {
-    return T.scene + " " + T.spot;
+    return T.scene + " " + T.spot + " " + T.guests.map(function(g) {
+      return g.who + g.act + g.side + g.wait;
+    }).join(" ");
   }
   function build(T) {
-    var parts = [], s = { rnd: rng(T.spot.length * 97 + 11), spot: T.spot, add: function(fn, M, move2, sky) {
+    var parts2 = [], s = { rnd: rng(T.spot.length * 97 + 11), spot: T.spot, high: SCENES[T.scene].high, add: function(fn, M, move2, sky) {
       var m = new Mesh();
       fn(m);
-      parts.push({ m: m.done(), M: M, move: move2, sky: sky });
+      parts2.push({ m: m.done(), M: M, move: move2, sky: sky });
     } };
     SCENES[T.scene].build(s);
     landmark(s, T.spot);
-    return parts;
+    T.guests.forEach(function(g) {
+      visit2(s, T.scene, g);
+    });
+    return parts2;
   }
   function prepare(themes) {
     var want = {}, k;
@@ -2658,6 +2853,162 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
       if (p.M) M = mul(M, p.M);
       if (w) M = mul(M, w);
       each(p.m, M, p.sky);
+    });
+  }
+
+  // src/guests.js
+  var WHO = ["pickles", "ruby", "lego"];
+  var last = "";
+  var cast = { force: null };
+  function shuffled(list, r) {
+    var a = list.slice(), i, j, t;
+    for (i = a.length - 1; i > 0; i--) {
+      j = Math.floor(r() * (i + 1));
+      t = a[i];
+      a[i] = a[j];
+      a[j] = t;
+    }
+    return a;
+  }
+  function visited(num) {
+    var turn = Math.floor((num - 1) / STAY), trip = Math.floor(turn / WORLDS.length), others = WORLDS.map(function(w, i) {
+      return i;
+    }).filter(function(i) {
+      return WORLDS[i].scene !== "room";
+    });
+    return shuffled(others, rng(trip * 7 + 1)).slice(0, 2).indexOf(turn % WORLDS.length) >= 0;
+  }
+  function guests(num, T) {
+    var acts = T.scene === "space" ? ["balloon", "ride"] : T.scene === "reef" ? [] : ["sit", "peek", "balloon", "ride"];
+    if (cast.force) return cast.force.filter(function(g) {
+      return acts.indexOf(g.act) >= 0;
+    });
+    var r = Math.random, q = r(), n = T.scene === "room" ? q < 0.68 ? 1 : q < 0.92 ? 2 : 3 : T.scene === "space" ? q < 0.3 ? 1 : 0 : !acts.length ? 0 : visited(num) && q < 0.6 ? 1 : 0, who = shuffled(WHO, r), side = r() < 0.5 ? -1 : 1;
+    acts = shuffled(acts, r);
+    if (n && who[0] === last) who.push(who.shift());
+    if (n) last = who[0];
+    return who.slice(0, n).map(function(w, i) {
+      return { who: w, act: acts[i % acts.length], side: i % 2 ? -side : side, wait: Math.floor(r() * 5) };
+    });
+  }
+
+  // src/hoppers.js
+  var SOLID = 10;
+  var EARLY = 64;
+  var SIZE = 0.0185;
+  var SEEN = 48;
+  var LEAVE = 9;
+  var UP = 0.65;
+  var OFF = 0.6;
+  var parts = {};
+  var sat;
+  function partsOf(who) {
+    if (!parts[who]) {
+      parts[who] = [];
+      PETS[who]({ add: function(fn, M, move2) {
+        var m = new Mesh();
+        fn(m);
+        parts[who].push({ m: m.done(), move: move2 });
+      } }, function() {
+        return sat;
+      }, 0);
+    }
+    return parts[who];
+  }
+  function room(i, side, solid) {
+    var j, s, w = 9, n = L.nodes[i], x, p;
+    if (n.u[1] < 0.97 || abs(n.f[1]) > 0.25) return 0;
+    for (j = i - (solid ? 13 : 4); j <= i + 3; j++) {
+      s = L.seg[j];
+      if (!s || !s.lanes || s.lanes.length !== 1 || s.prof) return 0;
+      w = min(w, side > 0 ? s.lanes[0][1] : -s.lanes[0][0]);
+    }
+    function close(list, d) {
+      return list.some(function(o) {
+        return abs(o.i - i) < d;
+      });
+    }
+    if (w < (solid ? 2.7 : 2.2) || close(L.objs, 8) || close(L.checks, 6) || close(L.pads, 6) || close(L.props, 8) || close(L.portals, 7) || close(L.chests, 5) || close(L.forks || [], 8)) return 0;
+    x = side * (solid ? 0.5 + 0.5 * Math.random() : w - 0.8);
+    p = at(n.M, x, 0.6, 0);
+    return L.coins.concat(L.gems).some(function(c) {
+      return Math.pow(c.x - p[0], 2) + Math.pow(c.y - p[1], 2) + Math.pow(c.z - p[2], 2) < 1.6;
+    }) ? 0 : x;
+  }
+  function hoppers(num, giants) {
+    var r = Math.random, q = r(), n = cast.hop !== void 0 ? cast.hop : q < 0.12 ? 2 : q < 0.42 ? 1 : 0, list = [], who = ["pickles", "ruby"], k, i, x, side, solid;
+    if (giants) who = who.filter(function(w) {
+      return !giants.some(function(g) {
+        return g.who === w;
+      });
+    });
+    for (k = 0; k < 60 && list.length < n && who.length; k++) {
+      i = Math.floor(24 + r() * (L.fin - 40));
+      side = r() < 0.5 ? -1 : 1;
+      solid = cast.solid !== void 0 ? cast.solid : num >= SOLID && r() < 0.45;
+      x = room(i, side, solid);
+      if (x && !list.some(function(c) {
+        return abs(c.i - i) < 70;
+      })) list.push({ solid: solid, i: i, x: x, side: side, who: who[Math.floor(r() * who.length)], s: 0, t: 0 });
+    }
+    list.forEach(function(c) {
+      if (c.solid) L.objs.push(obstacle(c));
+    });
+    return list;
+  }
+  function obstacle(c) {
+    return {
+      i: c.i,
+      t: 0,
+      cat: c,
+      M: mul(L.nodes[c.i].M, trans(c.x, 0, 0)),
+      upd: function() {
+      },
+      draw: function() {
+      },
+      hit: function() {
+        if (c.s === 2) cap(this.M, 0, 0, 0, 0, 1.3, 0, 0.58, 0, 0, 0, 0, 0, 0, 0.1, this, 2.8);
+      },
+      bump: function() {
+        if (c.s === 2) {
+          c.s = 3;
+          c.t = 0;
+          sfx.boing();
+          sfx.meow(1.45);
+        }
+      }
+    };
+  }
+  function moveHoppers(dt) {
+    L.cats.forEach(function(c) {
+      var d = c.i - mi(B.i);
+      c.t += dt;
+      if (c.s === 0 && d < (c.solid ? EARLY : SEEN) && d > (c.solid ? 28 : LEAVE + 8) && game.mode === "play") {
+        c.s = 1;
+        c.t = 0;
+        sfx.meow(1);
+      } else if (c.s === 1 && c.t > UP) {
+        c.s = 2;
+        c.t = 0;
+      } else if (c.s === 2 && d < (c.solid ? -5 : LEAVE)) {
+        c.s = 3;
+        c.t = 0;
+        sfx.meow(1.25);
+      } else if (c.s === 2 && d > EARLY + 15) {
+        c.s = 0;
+      } else if (c.s === 3 && c.t > OFF) c.s = 4;
+    });
+  }
+  function eachHopper(draw2, shadow) {
+    L.cats.forEach(function(c) {
+      if (!c.s || c.s > 3) return;
+      var q = c.s === 1 ? min(1, c.t / UP) : c.s === 3 ? 1 - min(1, c.t / OFF) : 1, x = lerp(c.x + c.side * (c.solid ? 5.4 : 3.6), c.x, q), y = lerp(-6, 0, q) + 18 * q * (1 - q), M = mul(L.nodes[c.i].M, mul(trans(x, y, 0), rot(1, -c.side * 0.22 + (c.s === 3 ? (1 - q) * c.side * PI * 0.6 : 0))));
+      if (c.s === 2) shadow(M);
+      sat = mul(M, scaleM(SIZE, SIZE, SIZE));
+      partsOf(c.who).forEach(function(p) {
+        var w = p.move(game.clock);
+        if (w) draw2(p.m, w);
+      });
     });
   }
 
@@ -3149,11 +3500,16 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
     L.seg.forEach(collisionBoxes);
     bakeTrack(b);
     decorate(r);
-    prepare(L.portals.filter(function(p) {
+    var worlds = L.portals.filter(function(p) {
       return !p.exit;
     }).map(function(p) {
       return L.nodes[p.to].th;
-    }).concat(game.theme));
+    }).concat(game.theme);
+    worlds.forEach(function(T) {
+      T.guests = guests(num, T);
+    });
+    prepare(worlds);
+    L.cats = hoppers(num, game.theme.guests);
   }
   var LOOKS = ["check", "stripes", "rows", "chev", "diag"];
   function layTrack(b, num) {
@@ -3490,6 +3846,7 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
     var low, safe;
     if (game.mode === "title") idle(dt);
     else rollOn(dt);
+    moveHoppers(dt);
     if (game.comboT > 0 && (game.comboT -= dt) <= 0) game.combo = 0;
     if (game.mode === "play" || game.mode === "bowl") {
       pickUp();
@@ -4031,6 +4388,9 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
       draw(MD.ring, M);
       if (k.on) draw(MD.swirl, mul(M, rot(2, t * 1.8)));
     });
+    eachHopper(draw, function(M) {
+      blobs.push([[M[12] + M[4] * 0.03, M[13] + M[5] * 0.03, M[14] + M[6] * 0.03], M, 0.85, 0.5]);
+    });
     L.chests.forEach(function(k) {
       if (near(k.i, 74) && seenM(k.M, 1.5)) draw(k.on ? MD.chest0 : MD.chest1, k.M);
     });
@@ -4276,7 +4636,7 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
     };
   }
   function rickety(b, a, n) {
-    var S = b.seg, N = b.nodes, wild = 0.85 + b.d * 0.5, load = 0, last2 = -1, now = 0, ballAt = 0;
+    var S = b.seg, N = b.nodes, wild = 0.85 + b.d * 0.5, load = 0, last3 = -1, now = 0, ballAt = 0;
     function middle(u) {
       return sin(PI * clamp(u / n, 0, 1));
     }
@@ -4354,8 +4714,8 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
         ballAt = B.i - a + clamp((B.x - node.x) * node.f[0] + (B.z - node.z) * node.f[2], -0.5, 0.5);
         on = ballAt > 0 && ballAt < n && B.ground > 0;
         load = toward(load, on ? 1 : 0, dt * 4);
-        if (on && Math.floor(ballAt) !== last2) {
-          last2 = Math.floor(ballAt);
+        if (on && Math.floor(ballAt) !== last3) {
+          last3 = Math.floor(ballAt);
           if (abs(B.vf) > 1) sfx.creak();
         }
         for (k = 0; k < n; k++) moveSlat(k, dt, o);
@@ -5750,14 +6110,14 @@ h1{position:absolute;top:3.5%;left:0;right:0;margin:0;padding:0 16px;font-size:5
   });
 
   // src/loop.js
-  var last = 0;
+  var last2 = 0;
   var fN = 0;
   var fT = 0;
   var sm = 1 / 60;
   function frame(now) {
     requestAnimationFrame(frame);
-    var dt = (now - last) / 1e3;
-    last = now;
+    var dt = (now - last2) / 1e3;
+    last2 = now;
     if (!(dt > 0) || dt > 0.5) return;
     if (!game.paused && game.mode === "play") {
       fN++;

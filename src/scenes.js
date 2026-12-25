@@ -6,19 +6,18 @@ import {trans,rot,mul,scaleM} from './matrix.js';
 import {WHITE,GOLD} from './themes.js';
 import {within,beam,wire,sheet,cone,tube,blob,hill,ground,around,isle,fir,tower,mix,put,stretch,label} from './shapes.js';
 import {goldenGate,eiffel,liberty,windmill,sails,lighthouse,pyramids,arch,rock,castle,cake,flames} from './landmarks.js';
-import {PETS} from './pets.js';
 
 /* where something is at angle a (0 ahead, positive to the right), distance d, height y, facing the player */
-function spot(a,d,y,s,turn){return mul(trans(sin(a)*d,y||0,-cos(a)*d),mul(rot(1,-a+(turn||0)),scaleM(s||1,s||1,s||1)));}
+export function spot(a,d,y,s,turn){return mul(trans(sin(a)*d,y||0,-cos(a)*d),mul(rot(1,-a+(turn||0)),scaleM(s||1,s||1,s||1)));}
 /* going round and round at distance d, once every `secs`, nose first (built facing +x) */
-function circling(d,y,secs,from,s,bob){return function(t){var a=from+t/secs*2*PI;return mul(trans(sin(a)*d,y+(bob||0)*sin(t*.8+from),-cos(a)*d),mul(rot(1,-a),scaleM(s,s,s)));};}
+export function circling(d,y,secs,from,s,bob){return function(t){var a=from+t/secs*2*PI;return mul(trans(sin(a)*d,y+(bob||0)*sin(t*.8+from),-cos(a)*d),mul(rot(1,-a),scaleM(s,s,s)));};}
 function bird(m,col,up){var g=.5;sheet(m,[-1.6,0,0],[1.6,0,0],[.6,up,5],[-1.2,up,5],col,g);sheet(m,[-1.2,up,-5],[.6,up,-5],[1.6,0,0],[-1.6,0,0],col,g);sheet(m,[-1.2,up,5],[.6,up,5],[-.4,up*.4,10],[-1.4,up*.4,10],col,g);sheet(m,[-1.4,up*.4,-10],[-.4,up*.4,-10],[.6,up,-5],[-1.2,up,-5],col,g);blob(m,0,0,0,1,4,1,1.1,col,g,6);}
 /* a flock in a V, flapping between two shapes */
 function flock(s,d,y,secs,from,col){
   [3,-2].forEach(function(up,f){var go=circling(d,y,secs,from,1.5,8);
     s.add(function(m){for(var i=-3;i<4;i++)within(m,trans(-abs(i)*14,abs(i)*1.5,i*13),function(){bird(m,col,up);});},null,function(t){return (sin(t*7)>0)===(f===0)?go(t):null;});});
 }
-function puffs(m,x,y,z,s,col){[[0,0,0,3.4],[3.4,-.5,.6,2.5],[-3.3,-.4,.3,2.7],[1.2,.8,-1.6,2.6],[6,-.9,0,1.6],[-6,-.9,.5,1.7]].forEach(function(p){blob(m,x+p[0]*s,y+p[1]*s,z+p[2]*s,p[3]*s,1.15,.75,1,col,.4,9);});}
+export function puffs(m,x,y,z,s,col){[[0,0,0,3.4],[3.4,-.5,.6,2.5],[-3.3,-.4,.3,2.7],[1.2,.8,-1.6,2.6],[6,-.9,0,1.6],[-6,-.9,.5,1.7]].forEach(function(p){blob(m,x+p[0]*s,y+p[1]*s,z+p[2]*s,p[3]*s,1.15,.75,1,col,.4,9);});}
 function stars(s,n,low){s.add(function(m){
   for(var i=0;i<n;i++){var a=s.rnd()*2*PI,q=s.rnd(),e=low+(1.35-low)*(low<0?q:q*q),d=1500,r=(i%9===0?5.6:3.3)*(.6+.6*s.rnd()),c=[WHITE,[1,.93,.75],[.8,.88,1]][i%3];
     within(m,mul(rot(1,a),mul(rot(0,e),trans(0,0,-d))),function(){m.quad([-r,0,0],[0,-r,0],[r,0,0],[0,r,0],c,1);});}},null,null,true);}
@@ -38,8 +37,6 @@ var EXTRA={
     s.add(sails,M,function(t){return mul(trans(0,47,15.4),rot(2,-t*.7));});},
   cake:function(s){s.add(flames,spot(.06,300,0,1.4),function(t){return mul(trans(0,96.5,0),mul(scaleM(1,1+.12*sin(t*9),1),trans(0,-96.5,0)));});},
   castle:function(s){s.add(function(m){hill(m,0,0,0,150,41,hex('#9be8b8'),18);wire(m,[[0,38,52],[12,30,84],[-10,14,120],[8,2,150]],5,hex('#fff0c4'));},spot(0,300,0,1));},
-  pickles:pets('pickles',['ruby','lego']),ruby:pets('ruby',['lego','pickles']),lego:pets('lego',['pickles','ruby']),
-  together:function(s){PETS.lego(s,spot(.04,315,0,1.24),1);PETS.pickles(s,spot(-.5,300,0,1.15,.2),4);PETS.ruby(s,spot(.6,295,0,1.15,-.15),0);},
   saturn:function(s){s.add(function(m){
       m.lathe([0,.16,.3,.42,.55,.68,.8,.9,1].map(function(q){var a=PI*q;return [120*sin(a),-120*cos(a)];}),30,function(j){return ['#e9b96f','#f3d08f','#d99a5b','#f7dfa8','#e5ad66','#f0c57f','#d49457','#edc27c'].map(hex)[j];},true,.2);
       [[150,176,'#cdb7ff'],[180,214,'#f4dcff'],[219,236,'#a58be0']].forEach(function(r){m.lathe([[r[1],0],[r[0],0]],44,hex(r[2]),false,.45);m.lathe([[r[0],-.5],[r[1],-.5]],44,hex(r[2]),false,.45);});
@@ -49,8 +46,6 @@ var EXTRA={
     s.add(function(m){fish(m,hex('#ff8a1f'),hex('#ffd9a0'),true);},null,M);
     s.add(function(m){tail(m,hex('#ffb04a'));},null,function(t){return mul(M(t),mul(trans(-30,0,0),rot(1,.5*sin(t*2.6))));});}
 };
-function pets(first,others){return function(s){
-  PETS[first](s,spot(-.13,300,0,1.27,.05),0);PETS[others[0]](s,spot(1.5,320,0,1.27),3);PETS[others[1]](s,spot(-1.7,320,0,1.27),6);};}
 
 export function fish(m,col,belly,big){ /* facing +x */
   var n=big?26:14,h=big?16:9;blob(m,0,0,0,1,34,20,13,function(j,k){return j<h*.3?belly:j<h*.42?mix(col,belly,.5):big&&(j+k)%2?mix(col,WHITE,.1):col;},.12,n,h);
@@ -58,12 +53,12 @@ export function fish(m,col,belly,big){ /* facing +x */
   sheet(m,[-14,16,0],[14,17,0],[2,32,0],[-20,30,0],mix(col,WHITE,.2),.1);blob(m,33,-3,0,1,3,2.4,4.4,mix(col,[.6,.1,.1],.35),0,8);
 }
 export function tail(m,col){sheet(m,[2,-4,0],[2,4,0],[-24,22,0],[-17,1,0],col,.1);sheet(m,[2,-4,0],[-17,1,0],[-24,-22,0],[-24,-22,0],col,.1);}
-function whale(m){
+export function whale(m){
   var b=hex('#4b7fc4'),w=hex('#dfeaf8');blob(m,0,0,0,1,44,19,20,b,.1,18);blob(m,6,-6,0,1,36,14.5,17.6,w,.15,16);
   [-1,1].forEach(function(e){blob(m,27,2,e*15.6,1,2.2,2.6,1.4,[.05,.05,.1],0,8);sheet(m,[14,-7,e*16],[2,-14,e*34],[-6,-13,e*36],[2,-6,e*17],b);});
   blob(m,-42,4,0,1,16,7,6,b,.1,10);sheet(m,[-52,6,0],[-60,12,-20],[-72,14,-24],[-64,8,0],b);sheet(m,[-52,6,0],[-64,8,0],[-72,14,24],[-60,12,20],b);
 }
-function boat(m,hull,sail){
+export function boat(m,hull,sail){
   m.lathe([[3,0],[7,5],[0,5]],10,hull);m.box(-6,3.4,0,7,1.7,3.4,hull);m.box(0,17,0,.35,13,.35,hex('#7a5230'));
   sheet(m,[.8,7,0],[13,7.5,2],[.8,29,0],[.8,29,0],sail,.2);sheet(m,[-12,7.5,2],[-.8,7,0],[-.8,26,0],[-.8,26,0],mix(sail,WHITE,.5),.2);
 }

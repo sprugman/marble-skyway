@@ -12,6 +12,7 @@ import {R} from './builder.js';
 import {mi} from './paths.js';
 import {theme,L} from './level.js';
 import {eachPart} from './backdrop.js';
+import {eachHopper} from './hoppers.js';
 import {B,floorAt} from './physics.js';
 import {dp,dF,dU,dBuf} from './particles.js';
 
@@ -94,6 +95,7 @@ function drawWorld(T){
     var r=k.r*(1+.03*sin(t*4)),M;if(!seenM(k.M,k.r+1))return;
     M=mul(k.M,scaleM(r,r,r));draw(MD.ring,M);if(k.on)draw(MD.swirl,mul(M,rot(2,t*1.8)));
   });
+  eachHopper(draw,function(M){blobs.push([[M[12]+M[4]*.03,M[13]+M[5]*.03,M[14]+M[6]*.03],M,.85,.5]);});
   L.chests.forEach(function(k){if(near(k.i,74)&&seenM(k.M,1.5))draw(k.on?MD.chest0:MD.chest1,k.M);});
   L.deco.forEach(function(k){ /* clouds and balloons bob */
     var d=T.near.clear?clamp((130-sqrt(Math.pow(k.x-eye[0],2)+Math.pow(k.z-eye[2],2)))/45,0,1):1,s=k.s*d,a=cos(k.a)*s,b=sin(k.a)*s;if(!d)return;

@@ -13,9 +13,11 @@ import {camSnap} from '../src/camera.js';
 import {render,stats} from '../src/render.js';
 import {aim,down,move} from '../src/input.js';
 import {toast} from '../src/hud.js';
+import {cast,visited} from '../src/guests.js';
+import '../src/hoppers.js';
 import {MD} from '../src/models.js';
 
-var G=window.G={B:B,PLAN:PLAN,PIECE:PIECE,SKINS:SKINS,game:game,cam:cam,ctl:ctl,gl:gl,stats:stats,start:start,play:play,step:step,render:render,aim:aim,down:down,move:move,
+var G=window.G={cast:cast,visited:visited,B:B,PLAN:PLAN,PIECE:PIECE,SKINS:SKINS,game:game,cam:cam,ctl:ctl,gl:gl,stats:stats,start:start,play:play,step:step,render:render,aim:aim,down:down,move:move,
   get L(){return L;},get MD(){return MD;},
   /* drop the ball at node i, facing the finish */
   put:function(i){game.face=1;game.spawnI=i;place(i);cam.k=1;step(1/60);toast('');camSnap();},
@@ -24,6 +26,9 @@ var G=window.G={B:B,PLAN:PLAN,PIECE:PIECE,SKINS:SKINS,game:game,cam:cam,ctl:ctl,
   /* make level n out of these pieces only */
   only:function(n,pieces){PLAN[n]=pieces;start(n);play();}
 };
+
+/* no surprise visitors unless a test asks for them, so that every run is the same */
+G.pets=function(force,hop,solid){cast.force=force;cast.hop=hop;cast.solid=solid;};G.pets([],0);
 
 /* the sideways place to aim for from here */
 G.target=function(){

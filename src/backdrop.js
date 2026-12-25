@@ -6,16 +6,17 @@ import {mul,trans,rot} from './matrix.js';
 import {rng} from './builder.js';
 import {Mesh} from './mesh.js';
 import {SCENES,landmark} from './scenes.js';
+import {visit} from './visits.js';
 import {L} from './level.js';
 import {B} from './physics.js';
 
 var SLIDE=.12,MOST=60; /* share of the player's movement it slides by, and the furthest it goes */
-var kept={};           /* scenes in graphics memory, by name and landmark */
+var kept={};           /* scenes in graphics memory, by name, landmark and who is visiting */
 
-function key(T){return T.scene+' '+T.spot;}
+function key(T){return T.scene+' '+T.spot+' '+T.guests.map(function(g){return g.who+g.act+g.side+g.wait;}).join(' ');}
 function build(T){
-  var parts=[],s={rnd:rng(T.spot.length*97+11),spot:T.spot,add:function(fn,M,move,sky){var m=new Mesh();fn(m);parts.push({m:m.done(),M:M,move:move,sky:sky});}};
-  SCENES[T.scene].build(s);landmark(s,T.spot);return parts;
+  var parts=[],s={rnd:rng(T.spot.length*97+11),spot:T.spot,high:SCENES[T.scene].high,add:function(fn,M,move,sky){var m=new Mesh();fn(m);parts.push({m:m.done(),M:M,move:move,sky:sky});}};
+  SCENES[T.scene].build(s);landmark(s,T.spot);T.guests.forEach(function(g){visit(s,T.scene,g);});return parts;
 }
 /* get ready the scenes this level uses, and let go of the others */
 export function prepare(themes){

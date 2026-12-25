@@ -12,7 +12,7 @@ var BALLOONS=['balloon0','balloon1','balloon2'];
 export var WORLDS=[
  {name:'Sky islands',scene:'islands',spots:['eiffel','windmill'],top:'#1673dd',mid:'#5db4f5',fog:'#d3f0ff',low:'#e6f5ff',sun:[.6,.55,.46],amb:[.54,.58,.66],glow:1,near:{low:['cloud'],high:BALLOONS},
   tracks:[['#fff6e4','#ffbe55','#ff6a2b','#c8431a','#e8274b'],['#ffffff','#ff9ec4','#e0407f','#a82a5c','#6a35f0'],['#fffbe8','#ffd84f','#2b7bf0','#1c55b0','#e8274b']]},
- {name:'The big room',scene:'room',spots:['pickles','ruby','lego','together'],top:'#fff3df',mid:'#fbe8d2',fog:'#f7e2cb',low:'#c99566',fade:'#e2bd93',sun:[.6,.54,.44],amb:[.58,.56,.58],glow:0,near:{clear:true,low:['plane','plane','cube0','cube1'],high:['party0','party1','party2']},
+ {name:'The big room',scene:'room',spots:['toys'],top:'#fff3df',mid:'#fbe8d2',fog:'#f7e2cb',low:'#c99566',fade:'#e2bd93',sun:[.6,.54,.44],amb:[.58,.56,.58],glow:0,near:{clear:true,low:['plane','plane','cube0','cube1'],high:['party0','party1','party2']},
   tracks:[['#f4fbff','#69c3f5','#1c62c9','#153f8c','#f0385a'],['#ffffff','#9fdc7c','#2f9e54','#1f6f3a','#e8274b'],['#fdf6ff','#c39bf2','#6a35f0','#4822ad','#ff7a1a']]},
  {name:'The bay',scene:'bay',spots:['goldengate','liberty'],top:'#1478c4',mid:'#7cc9ea',fog:'#e6f6f3',low:'#58b9c6',sun:[.6,.56,.48],amb:[.53,.58,.64],glow:1,near:{low:['cloud'],high:BALLOONS},
   tracks:[['#ffffff','#ffd84f','#ff4f86','#c22762','#5b2fd0'],['#fffaf0','#ff9d76','#8a3fd1','#5d2794','#e8274b']]},
@@ -40,7 +40,7 @@ function visit(w,n){
   var t={},k,c=w.tracks[n%w.tracks.length];for(k in w)t[k]=w[k];for(k in c)t[k]=c[k];
   t.spot=w.spots[n%w.spots.length];return t;
 }
-export function themeFor(num){var n=num-1,turn=Math.floor(n/STAY);return visit(WORLDS[turn%WORLDS.length],n%STAY+Math.floor(turn/WORLDS.length));}
+export function themeFor(num){var n=num-1,turn=Math.floor(n/STAY);return visit(WORLDS[turn%WORLDS.length],n%STAY+STAY*Math.floor(turn/WORLDS.length));}
 export function bonusFor(num,i){return visit(BONUS[(Math.floor(num/3)+i)%BONUS.length],num);}
 
 export var SUN=norm([-.45,.78,.42]),WHITE=[1,1,1],DARK=hex('#22335c'),GOLD=hex('#ffc21a');
