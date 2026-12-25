@@ -27,7 +27,9 @@ export var SKINS=[
    function seg(ax,ay,bx,by){var ex=bx-ax,ey=by-ay,t=clamp(((x-ax)*ex+(v-ay)*ey)/(ex*ex+ey*ey),0,1);return sqrt(Math.pow(x-ax-ex*t,2)+Math.pow(v-ay-ey*t,2));}
    function ring(cx){return abs(sqrt(Math.pow(x-cx,2)+Math.pow(v+.09,2))-.13);}
    d=min(seg(-.57,-.22,-.4,.27),seg(-.23,-.22,-.4,.27),seg(-.5,-.05,-.3,-.05),ring(.02),seg(.15,-.22,.15,.27),ring(.4),seg(.53,-.22,.53,.04));
-   return d<.05?C.w:a>.8?hex('#ff5fb0'):a>.73?C.w:d<.085?hex('#1748b0'):hex('#2f8bff');}}
+   return d<.05?C.w:a>.8?hex('#ff5fb0'):a>.73?C.w:d<.085?hex('#1748b0'):hex('#2f8bff');}},
+ {n:'Green apple',c:350,s:.75,f:function(x,y,z){var k=vn(x*3+2,y*2,z*3)*.5+vn(x*9,y*3,z*9)*.2,r=sqrt(x*x+z*z);if(y>.9)return r<.13?hex('#6b4a2a'):hex('#a7c957');return y<-.97?hex('#6b4a2a'):[.36+k*.42,.68+k*.2,.2+k*.12];}},
+ {n:'Blue sky',c:450,s:.35,f:function(x,y,z){var h=vn(x*2.6+3,y*4.4+7,z*2.6+1)*.68+vn(x*7+2,y*9,z*7+4)*.32,k=clamp((h-.5)/.09,0,1);return [.33+.67*k,.66+.34*k,.93+.07*k];}}
 ];
 SKINS.forEach(function(k,i){if(!k.c&&save.own.indexOf(i)<0)save.own.push(i);});
 var skinTex=[];

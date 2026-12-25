@@ -11,14 +11,15 @@ export function visited(num){
   var turn=Math.floor((num-1)/STAY),trip=Math.floor(turn/WORLDS.length),others=WORLDS.map(function(w,i){return i;}).filter(function(i){return WORLDS[i].scene!=='room';});
   return shuffled(others,rng(trip*7+1)).slice(0,2).indexOf(turn%WORLDS.length)>=0;
 }
-/* who is in the world T on this level: a list of {who, act, side, wait} */
+/* who is in the world T on this level: a list of {who, act, side, wait, hidden}; hidden is in a bowler hat, behind an apple */
 export function guests(num,T){
-  var acts=T.scene==='space'?['balloon','ride']:T.scene==='reef'?[]:['sit','peek','balloon','ride'];
-  if(cast.force)return cast.force.filter(function(g){return acts.indexOf(g.act)>=0;});
+  var acts=T.scene==='space'?['balloon','ride']:T.scene==='reef'||T.scene==='dream'?[]:['sit','peek','balloon','ride'];
+  if(cast.force)return cast.force.filter(function(g){return acts.indexOf(g.act)>=0||g.act==='rain'&&acts.length===4;});
   var r=Math.random,q=r(),n=T.scene==='room'?(q<.68?1:q<.92?2:3):T.scene==='space'?(q<.3?1:0):!acts.length?0:visited(num)&&q<.6?1:0,
     who=shuffled(WHO,r),side=r()<.5?-1:1;
+  if(!n&&acts.length===4&&r()<.13)return [{who:'gentleman',act:['sit','peek','rain'][Math.floor(r()*3)],side:side,wait:Math.floor(r()*5)}]; /* a rare stranger with an apple */
   acts=shuffled(acts,r);
   if(n&&who[0]===last)who.push(who.shift()); /* not the same one twice running */
   if(n)last=who[0];
-  return who.slice(0,n).map(function(w,i){return {who:w,act:acts[i%acts.length],side:i%2?-side:side,wait:Math.floor(r()*5)};});
+  return who.slice(0,n).map(function(w,i){return {who:w,act:acts[i%acts.length],side:i%2?-side:side,wait:Math.floor(r()*5),hidden:r()<.15};});
 }

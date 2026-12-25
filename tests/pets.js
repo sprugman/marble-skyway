@@ -5,14 +5,17 @@ var lib=require('./lib.js'),part=process.argv[2]; /* 1: how they look and who co
   if(part!=='2'){
   /* every act in every world, and who turns up over many levels */
   r=await p.evaluate(function(){
-    var o={gl:0,most:0,worlds:{},room:[0,0,0,0],cats:0,solid:0,early:0,off:0,tried:0},who=['pickles','ruby','lego'],acts=['sit','peek','balloon','ride'],n,k,i;
+    var o={gl:0,most:0,worlds:{},room:[0,0,0,0],strangers:0,hidden:0,cats:0,solid:0,early:0,off:0,tried:0},who=['pickles','ruby','lego'],acts=['sit','peek','balloon','ride'],n,k,i;
     [1,6,11,16,21,26,8].forEach(function(n){acts.forEach(function(a,i){for(k=0;k<2;k++){
       G.cast.force=[{who:who[(i+k+n)%3],act:a,side:k?1:-1,wait:k}];G.start(n);G.play();if(n===8)G.put(G.L.portals.find(function(q){return !q.exit;}).to+2);
       for(i=0;i<12;i++){G.game.clock=i*1.1;G.render();o.most=Math.max(o.most,G.stats.q);}o.gl=o.gl||G.gl.getError();}});});
+    ['sit','peek','rain'].concat(who).forEach(function(a,k){[2,7,14,18,23,28].forEach(function(n){if(k<3&&n===7)return;G.pets([k<3?{who:'gentleman',act:a,side:1,wait:0}:{who:a,act:acts[k%2],side:-1,wait:0,hidden:true}],0);
+      G.start(n);G.play();for(i=0;i<8;i++){G.game.clock=i*1.3;G.render();o.most=Math.max(o.most,G.stats.q);}o.gl=o.gl||G.gl.getError();});});
     G.pets(null);
     for(n=1;n<=60;n++)for(k=0;k<3;k++){
       G.start(n);i=G.game.theme.guests.length;o.tried++;
-      if(G.game.theme.scene==='room')o.room[i]++;else if(i)o.worlds[n-1-(n-1)%5+1]=1;
+      if(G.game.theme.scene==='room')o.room[i]++;else if(i&&G.game.theme.guests[0].who==='gentleman')o.strangers++;else if(i)o.worlds[n-1-(n-1)%5+1]=1;
+      G.game.theme.guests.forEach(function(g){if(g.hidden)o.hidden++;});
       if(G.L.cats.length)o.cats++;G.L.cats.forEach(function(c){if(c.solid){o.solid++;if(n<10)o.early++;}});
       G.L.cats.forEach(function(c){var s=G.L.seg[c.i];if(!s.lanes||c.x<s.lanes[0][0]+.6||c.x>s.lanes[0][1]-.6)o.off++;});
     }
@@ -23,6 +26,7 @@ var lib=require('./lib.js'),part=process.argv[2]; /* 1: how they look and who co
   lib.ok(r.room[0]===0&&r.room[1]>r.room[3],'one pet at a time is the usual thing in their room, and never none');
   lib.ok(r.worlds.length>=2&&r.worlds.length<=4,'pets visit two of the other worlds each time round');
   lib.ok(r.cats>.2*r.tried&&r.cats<.65*r.tried&&!r.off,'cats hop onto some levels, always with track under them');
+  lib.ok(r.strangers>0&&r.strangers<.25*r.tried&&r.hidden>0,'the man with the apple is a rare sight, and now and then a pet borrows his hat');
   lib.ok(r.solid>0&&!r.early,'some cats sit in the way, but never before level 10');
   }
   if(part!=='1'){

@@ -5,6 +5,7 @@ import {WHITE} from './themes.js';
 import {within,blob,wire,sheet,hill,isle,tower,mix,put,label} from './shapes.js';
 import {spot,circling,puffs,whale,boat} from './scenes.js';
 import {PETS} from './pets.js';
+import {gentleman,gent} from './magritte.js';
 
 /* seconds into a visit that keeps moving: starts out of sight, so that they arrive */
 function smooth(q){q=max(0,min(1,q));return q*q*(3-2*q);}
@@ -51,6 +52,10 @@ var ACTS={
     var a=g.side*(where==='room'?.24:.34),M=spot(a,270,0,1.12,-a*.4);s.add(HIDES[where],M);
     pet(function(t){var q=(t+g.wait)%9.5,up=calm?1:smooth((q-1.6)/.7)-smooth((q-8)/.6);return up<.01?null:mul(M,mul(trans(0,-122+up*(where==='room'||where==='bay'?92:112),-2),rot(2,.1*sin(t*1.6))));});
   },
+  /* the gentleman only: a skyful of him */
+  rain:function(s,where,g,pet,high){
+    [0,1,2].forEach(function(q){s.add(function(m){for(var i=q;i<18;i+=3)within(m,spot((i%6-2.5)*.27+(i>5&&i<12?.13:0),250+(i*5%7)*26,high-26+Math.floor(i/6)*34+(i*3%4)*5,26),gent);},null,function(t){return trans(0,6*sin(t*.4+q*2.1),0);});});
+  },
   balloon:function(s,where,g,pet,high){
     function at(t){return mul(spot(g.side*(.36+.2*cos(t*.13+g.wait*.2)),225,high-34+9*sin(t*.55+g.wait),.55),rot(2,.1*sin(t*.9)));}
     pet(at);
@@ -67,5 +72,5 @@ var ACTS={
 };
 /* add a guest from guests() to the scene s of the world called where */
 export function visit(s,where,g){
-  ACTS[g.act](s,where,g,function(at,bowl){PETS[g.who](s,at,g.wait,bowl);},s.high);
+  ACTS[g.act](s,where,g,function(at,bowl){(PETS[g.who]||gentleman)(s,at,g.wait,bowl,g.hidden);},s.high);
 }

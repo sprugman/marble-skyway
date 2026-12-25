@@ -7,7 +7,7 @@ GitHub Pages serves `index.html` from the root of `main` at https://sprugman.git
 
 1. `npm install` once. Outside Claude's cloud machines, also `npx playwright install chromium`.
 2. Edit `src/`. Never edit `index.html` in the root: it is built from `src/`.
-3. Raise `VERSION` in `src/version.js` if the game changed at all. The Update button only reloads for a higher number.
+3. Raise `VERSION` in `src/version.js` if the game changed at all. The game and its Update button only change over for a higher number.
 4. `npm run build`, then `npm test` (about half a minute). `npm run check` is the quick part and needs no browser.
 5. Commit `src/` and the built `index.html` together.
 6. After a push, check that the live page has arrived: fetch it with `?v=<anything new>` on the end and compare it with `index.html`.
@@ -17,7 +17,7 @@ There is no CI. Nothing builds or tests the game unless you do.
 ## Rules that are easy to break
 
 - **Saves live only on the player's device.** Never rename the save key (`marble-skyway-1`) or change what its fields mean. `save.own` and progress codes store balls by their position in `SKINS`, so add new balls at the end and never reorder or remove any. Progress codes (`SKY1-...`) may be kept as backups, so old ones must keep working.
-- **The Update button in copies already installed looks for the exact text `var VERSION=<number>` in the new page.** `build.js` puts it in a comment. Keep it there.
+- **Copies already installed, and their Update button, look for the exact text `var VERSION=<number>` in the new page.** `build.js` puts it in a comment. Keep it there.
 - **ES5 and WebGL 1 only**, apart from `import` and `export`: no `let`, arrow functions, template strings or newer built-ins without a fallback. In CSS avoid flex `gap`, `inset`, `clamp()` and `min()`. Tests and `build.js` may use modern JavaScript.
 - No libraries, and one self-contained page. Files fetched separately can be cached at different versions.
 - A file cannot assign to a variable it imports. Values written from several files live on `game`, `cam` and `ctl` in `src/state.js`.
@@ -45,6 +45,7 @@ There is no CI. Nothing builds or tests the game unless you do.
 | `level`, `bake`, `scenery`, `paths` | Putting a level together, turning it into meshes, trees and other fixed things, side quests and portals |
 | `objects`, `props` | Moving obstacles, crates and bowling pins |
 | `themes`, `scenes`, `landmarks`, `floaters`, `shapes`, `backdrop` | The worlds: colours and lists, what is far away in each, famous landmarks, small things beside the track, building helpers, drawing it all around the player |
+| `magritte` | Nods to Magritte's paintings: the daydream world behind some portals, the man with the apple, and other bits. Our own simple shapes, never copies of the pictures |
 | `pets`, `guests`, `visits`, `hoppers` | The pets: what they look like, who turns up on a level, what giant ones get up to, cats on the track |
 | `gl`, `mesh`, `matrix`, `render`, `models`, `skins`, `particles` | Drawing |
 | `hud`, `ui`, `update`, `transfer`, `playtest`, `save`, `sound`, `version`, `util` | Everything around the game |

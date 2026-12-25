@@ -18,7 +18,7 @@ var lib=require('./lib.js');
     return {seen:Object.keys(seen),missing:missing,gl:gl,most:most};
   });
   console.log('        '+r.seen.join(', ')+'; at most '+r.most+' triangles');
-  lib.ok(r.seen.length===14,'30 levels show all 14 pairs of world and landmark');
+  lib.ok(r.seen.length===18,'30 levels show all 18 pairs of world and landmark');
   lib.ok(!r.missing.length,'every floating thing has a model '+r.missing.slice(0,3));
   lib.ok(r.gl===0,'no drawing errors');
   lib.ok(!warned.length,'no mesh is too big '+warned.slice(0,2));

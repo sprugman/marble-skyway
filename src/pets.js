@@ -3,6 +3,7 @@
 import {sin,cos,PI,hex,max,abs} from './util.js';
 import {trans,rot,mul,scaleM} from './matrix.js';
 import {WHITE} from './themes.js';
+import {disguise} from './magritte.js';
 import {within,beam,wire,blob,mix,put,label} from './shapes.js';
 
 /* a rounded shape; col may be a function of where on it you are, each way from -1 to 1 */
@@ -28,7 +29,7 @@ var CATS={
   pickles:{fur:'#969a9e',dark:'#63676d',pale:'#ece6da',ear:'#e3bfc0',nose:'#bd7f7c',eye:'#b9bd6a',rim:'#4b4e53',whisker:'#ffffff',bowl:'#3fae5a',name:'PICKLES',tag:'#ffc21a',collar:'#3fae5a',tabby:true},
   ruby:{fur:'#2c2b35',dark:'#24232c',pale:'#34333f',ear:'#7d6670',nose:'#15141a',eye:'#bfe0c4',rim:'#121117',whisker:'#c9c9d4',bowl:'#e0304a',name:'RUBY',tag:'#ff4d6a',collar:'#e0304a'}
 };
-function cat(scene,at,k,phase,fed){
+function cat(scene,at,k,phase,fed,hidden){
   var s=following(scene,at,phase),M=null;
   var c={},q;for(q in CATS[k])c[q]=CATS[k][q].charAt&&CATS[k][q].charAt(0)==='#'?hex(CATS[k][q]):CATS[k][q];
   /* tabby stripes run round the body and legs */
@@ -72,10 +73,11 @@ function cat(scene,at,k,phase,fed){
     });
   },M,look);
   s.add(function(m){[-1,1].forEach(function(e){fur(m,e*9.6,17.4,17.6,7,6.7,6.2,c.fur,14);smileArc(m,e*9.6,17.2,23.8,5,c.tabby?c.rim:c.whisker);});},M,function(t){return blinking(t,phase)?look(t):null;});
+  if(hidden)disguise(s,look,phase,12,30.5,11,37);
   if(fed)bowl(scene,at,c.bowl,c.name);
 }
 
-function dog(scene,at,phase,fed){
+function dog(scene,at,phase,fed,hidden){
   var s=following(scene,at,phase),M=null;
   var tan=hex('#e8c493'),cream=hex('#faeed9'),white=hex('#fbf5ea'),gold=hex('#dfa663'),dark=hex('#6b574b'),black=hex('#1d1a1e'),orange=hex('#f07a2a'),red=hex('#d8452e');
   function woolly(x,y,z){return mix(cream,tan,.4+.2*sin(y*11+x*7)*cos(z*9));}
@@ -111,6 +113,7 @@ function dog(scene,at,phase,fed){
     });
   },M,look);
   s.add(function(m){[-1,1].forEach(function(e){fur(m,e*10,18.6,17,5.8,5.8,6,tan,14);smileArc(m,e*10,18.2,22.9,4.6,dark);});},M,function(t){return blinking(t,phase)?look(t):null;});
+  if(hidden)disguise(s,look,phase,14,36,10,42);
   if(fed)bowl(scene,at,hex('#2f86e0'),'LEGO');
 }
 
@@ -124,8 +127,8 @@ function bowl(s,at,col,name){
   },null,at);
 }
 
-export var PETS={ /* scene, at, where in their moves to start, and whether to bring the bowl */
-  pickles:function(s,at,phase,fed){cat(s,at,'pickles',phase,fed);},
-  ruby:function(s,at,phase,fed){cat(s,at,'ruby',phase,fed);},
+export var PETS={ /* scene, at, where in their moves to start, whether to bring the bowl, and whether to hide behind an apple */
+  pickles:function(s,at,phase,fed,hidden){cat(s,at,'pickles',phase,fed,hidden);},
+  ruby:function(s,at,phase,fed,hidden){cat(s,at,'ruby',phase,fed,hidden);},
   lego:dog
 };

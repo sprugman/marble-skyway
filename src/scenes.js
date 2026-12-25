@@ -7,6 +7,8 @@ import {WHITE,GOLD} from './themes.js';
 import {within,beam,wire,sheet,cone,tube,blob,hill,ground,around,isle,fir,tower,mix,put,stretch,label} from './shapes.js';
 import {goldenGate,eiffel,liberty,windmill,sails,lighthouse,pyramids,arch,rock,castle,cake,flames} from './landmarks.js';
 
+import {gent,gentleman,apple,bowler,pyrenees,fireplace,smoke,nightHouse,skyBird,openDoor,notABall} from './magritte.js';
+
 /* where something is at angle a (0 ahead, positive to the right), distance d, height y, facing the player */
 export function spot(a,d,y,s,turn){return mul(trans(sin(a)*d,y||0,-cos(a)*d),mul(rot(1,-a+(turn||0)),scaleM(s||1,s||1,s||1)));}
 /* going round and round at distance d, once every `secs`, nose first (built facing +x) */
@@ -36,6 +38,12 @@ var EXTRA={
     s.add(function(m){isle(m,62,90,hex('#7bcf52'),hex('#9a7352'),s.rnd);within(m,trans(0,1,0),function(){windmill(m);['#ff4d5e','#ffc21a','#ff7ab8','#ffffff'].forEach(function(c,r){for(var i=0;i<9;i++)blob(m,-34+i*5+r,2.4,24+r*5,1.7,1,1,1,hex(c),.2,5);});m.box(-36,4,-14,9,5,7,WHITE);});},M);
     s.add(sails,M,function(t){return mul(trans(0,47,15.4),rot(2,-t*.7));});},
   cake:function(s){s.add(flames,spot(.06,300,0,1.4),function(t){return mul(trans(0,96.5,0),mul(scaleM(1,1+.12*sin(t*9),1),trans(0,-96.5,0)));});},
+  pyrenees:function(s){s.add(pyrenees,null,function(t){return mul(spot(.04,330,137+4*sin(t*.4),1,.2),rot(2,.012*sin(t*.5)));});},
+  bigApple:function(s){s.add(function(m){apple(m,86,30);},spot(.3,430,70,1));},
+  train:function(s){
+    var M=mul(trans(60,0,-450),scaleM(1.02,1.02,1.02));s.add(function(m){fireplace(m);m.box(0,310,-150,112,310,149,hex('#f0d2ae'));m.box(0,17,-148,114,17,149,WHITE);},M); /* on a chimney breast, out from the wall */
+    [0,1,2,3].forEach(function(i){s.add(smoke,M,function(t){var q=(t*.32+i/4)%1,k=.5+q*1.9;return q>.96?null:mul(trans(12*sin(q*5+i),106+q*76,60+q*26),scaleM(k,k,k));});});},
+  sonOfMan:function(s){gentleman(s,function(t){return mul(spot(.05,285,0,1.34),rot(2,.01*sin(t)));},0);},
   castle:function(s){s.add(function(m){hill(m,0,0,0,150,41,hex('#9be8b8'),18);wire(m,[[0,38,52],[12,30,84],[-10,14,120],[8,2,150]],5,hex('#fff0c4'));},spot(0,300,0,1));},
   saturn:function(s){s.add(function(m){
       m.lathe([0,.16,.3,.42,.55,.68,.8,.9,1].map(function(q){var a=PI*q;return [120*sin(a),-120*cos(a)];}),30,function(j){return ['#e9b96f','#f3d08f','#d99a5b','#f7dfa8','#e5ad66','#f0c57f','#d49457','#edc27c'].map(hex)[j];},true,.2);
@@ -173,6 +181,19 @@ export var SCENES={
     s.add(function(m){around(rnd,40,620,820,0,function(x,z,a,d,i){tower(m,x,0,z,18+rnd()*20,50+rnd()*150,18+rnd()*20,c[(i+1)%4],true,rnd);});});
     stars(s,230,.1);moon(s,-.42,285,58,hex('#fff3cf'));shooting(s,.2,11,0);shooting(s,2.4,17,6);
     s.add(function(m){blob(m,0,0,0,1,46,15,15,hex('#e8edff'),.35,18);[-1,1].forEach(function(e){sheet(m,[-30,0,e*8],[-46,0,e*24],[-54,0,e*24],[-44,0,e*4],hex('#ff5c8a'),.4);sheet(m,[-30,e*8,0],[-46,e*22,0],[-54,e*22,0],[-44,e*4,0],hex('#ff5c8a'),.4);});m.box(4,-17,0,11,4,5,hex('#ff5c8a'),.4);for(var i=-2;i<3;i++)blob(m,i*13,0,14.6-abs(i),1.8,1,1,1,[1,.85,.4],1,6);},null,circling(430,165,130,-.5,1.1,6));}},
+  dream:{high:74,build:function(s){ /* a terrace by the sea, and nothing quite as it should be */
+    var rnd=s.rnd,stone=[hex('#c9c4ba'),hex('#d3cec4'),hex('#beb9b0')];
+    s.add(function(m){ground(m,-9,function(j,k){return hex((j*7+k*3)%3?'#6fa3b8':'#7badbf');});m.lathe([[330,-1],[250,0],[180,0],[110,0],[50,0],[0,0]],36,function(j,k){return stone[(j*5+k)%3];});
+      for(var k=0;k<36;k++)within(m,mul(rot(1,(k+.5)/36*2*PI),trans(0,0,-333)),function(){m.box(0,12,0,28.5,12,7,stone[k%3]);m.box(0,26,0,29.6,2.6,9.5,hex('#e2ddd3'));});
+      around(rnd,34,380,780,0,function(x,z){within(m,put(x,-8.4,z,0),function(){m.quad([-14,0,1.2],[14,0,1.2],[10,0,-1.2],[-10,0,-1.2],hex('#cfe3ea'),.5);});});});
+    s.add(function(m){around(rnd,24,620,1000,0,function(x,z,a,d,i){puffs(m,x,150+rnd()*230,z,8+rnd()*9,WHITE);});}); /* his kind of clouds */
+    var men=[];around(rnd,15,300,560,0,function(x,z,a,d,i){men.push([x,z,105+(i*7%5)*24,a]);}); /* and his kind of rain */
+    [0,1,2].forEach(function(g){s.add(function(m){men.forEach(function(q,i){if(i%3===g)within(m,mul(trans(q[0],q[2],q[1]),mul(rot(1,-q[3]),scaleM(30,30,30))),gent);});},null,function(t){return trans(0,7*sin(t*.35+g*2.1),0);});});
+    s.add(nightHouse,spot(.72,420,-6,1.25,.1));s.add(notABall,spot(-.52,235,0,.92,.12));s.add(openDoor,spot(.42,235,0,.86,-.2));
+    s.add(function(m){puffs(m,0,0,0,1.5,WHITE);},spot(.42,235,0,.86,-.2),function(t){return trans(4+3*sin(t*.5),42+2*sin(t*.8),12*sin(t*.21));});
+    s.add(skyBird,null,circling(330,150,60,-.9,1.1,10));
+    s.add(pyrenees,null,function(t){return spot(-1.15,480,150+5*sin(t*.4),1.2);});
+    s.add(function(m){apple(m,44,24);},spot(2.4,250,40,1));s.add(function(m){bowler(m,46,26);},spot(-2.3,260,2,1));}},
   space:{high:0,build:function(s){
     var rnd=s.rnd;stars(s,420,-1.3);
     s.add(function(m){ /* home */

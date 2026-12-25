@@ -4,6 +4,7 @@ import {mul,trans,scaleM,rot} from './matrix.js';
 import {WHITE,DARK} from './themes.js';
 import {within,sheet,wire,blob,mix,tube} from './shapes.js';
 import {fish,tail} from './scenes.js';
+import {gent,apple,bowler} from './magritte.js';
 
 export function floaters(add){
   function cloud(name,col,glow){add(name,function(m){
@@ -29,6 +30,7 @@ export function floaters(add){
     for(var i=0;i<16;i++)blob(m,cos(i*2.4)*2.5,1.25,sin(i*2.4)*2.5,.16,2,1,1,hex(['#ffffff','#ffe04a','#6fd3ff'][i%3]),.4,5);});
   ['#ff5c9e','#6a8cff'].forEach(function(c,q){add('lolly'+q,function(m){tube(m,0,-6,0,.17,.17,5,6,WHITE);m.m=rot(0,PI/2);m.lathe([[0,-.6],[2.2,-.6],[2.5,0],[2.2,.6],[1.1,.65],[0,.65]],16,function(j,k){return (k+j)%4<2?hex(c):WHITE;},false,.2);});});
   ['#ff9a3a','#ff5c7a'].forEach(function(c,q){add('lantern'+q,function(m){m.lathe([[0,-1.8],[1.1,-1.8],[1.7,-.4],[1.8,.8],[1.2,1.9],[0,2.1]],10,function(j,k){return mix(hex(c),[1,.9,.5],j<2?.55:.1);},true,.85);});});
+  add('gent',function(m){m.m=mul(trans(0,-3.4,0),scaleM(6.6,6.6,6.6));gent(m);});add('apple',function(m){apple(m,2.1);});add('hat',function(m){bowler(m,1.9);});
   add('asteroid',function(m){for(var i=0;i<3;i++)blob(m,[0,1.9,-1.7][i],[0,.6,-.5][i],[0,-.8,.9][i],[2.7,1.7,1.5][i],1,.85,1,hex(['#8a7fa0','#9b8fb2','#786d8e'][i]),.05,7);blob(m,.4,1.3,2,.8,1,1,.4,hex('#5f5575'),0,7);});
   add('moonlet',function(m){m.ball(2.6,14,9,function(j,k){return hex((j+(k>>2))%2?'#bfa6ff':'#d2bfff');},.3);m.m=rot(2,.4);m.lathe([[4.6,0],[3.4,0]],24,hex('#8ff0e2'),false,.7);m.lathe([[3.4,-.05],[4.6,-.05]],24,hex('#8ff0e2'),false,.7);});
   add('ufo',function(m){m.lathe([[0,-.9],[1.6,-.9],[3.7,0],[1.7,.8],[0,.8]],20,hex('#c9d2ee'),false,.15);blob(m,0,.8,0,1.6,1,.95,1,hex('#8ff7c9'),.6,12);for(var i=0;i<8;i++)blob(m,cos(i*PI/4)*2.9,-.45,sin(i*PI/4)*2.9,.3,1,1,1,hex(i%2?'#ffe04a':'#ff6fa8'),1,6);

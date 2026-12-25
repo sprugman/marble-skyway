@@ -30,7 +30,7 @@ Then edit the files in `src/`, raise the number in `src/version.js`, and:
 
 Commit `src/` and the built `index.html` together. GitHub Pages serves `index.html` as it is, so nothing is built on GitHub. `npm run check` tells you if you forgot to build or to raise the version.
 
-The version shows in the corner of the title and pause screens. The Update button beside it compares that number with the live site and reloads if the site is newer, so an update without a raised number won't be picked up.
+The version shows in the corner of the title and pause screens. The game compares that number with the live site when it opens, and changes over by itself on the title screen if the site is newer; the Update button beside it does the same on demand. An update without a raised number won't be picked up.
 
 `AGENTS.md` has a map of the code, the design decisions so far, and the rules that keep saved progress safe.
 

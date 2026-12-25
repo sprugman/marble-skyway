@@ -10,9 +10,9 @@ import {norm} from './matrix.js';
    scene: which backdrop; spots: its landmarks, one a level; near: small things floating by the track, below and above it; clear: they shrink away with distance rather than fade */
 var BALLOONS=['balloon0','balloon1','balloon2'];
 export var WORLDS=[
- {name:'Sky islands',scene:'islands',spots:['eiffel','windmill'],top:'#1673dd',mid:'#5db4f5',fog:'#d3f0ff',low:'#e6f5ff',sun:[.6,.55,.46],amb:[.54,.58,.66],glow:1,near:{low:['cloud'],high:BALLOONS},
+ {name:'Sky islands',scene:'islands',spots:['eiffel','windmill','pyrenees'],top:'#1673dd',mid:'#5db4f5',fog:'#d3f0ff',low:'#e6f5ff',sun:[.6,.55,.46],amb:[.54,.58,.66],glow:1,near:{low:['cloud'],high:BALLOONS},
   tracks:[['#fff6e4','#ffbe55','#ff6a2b','#c8431a','#e8274b'],['#ffffff','#ff9ec4','#e0407f','#a82a5c','#6a35f0'],['#fffbe8','#ffd84f','#2b7bf0','#1c55b0','#e8274b']]},
- {name:'The big room',scene:'room',spots:['toys'],top:'#fff3df',mid:'#fbe8d2',fog:'#f7e2cb',low:'#c99566',fade:'#e2bd93',sun:[.6,.54,.44],amb:[.58,.56,.58],glow:0,near:{clear:true,low:['plane','plane','cube0','cube1'],high:['party0','party1','party2']},
+ {name:'The big room',scene:'room',spots:['toys','bigApple','train'],top:'#fff3df',mid:'#fbe8d2',fog:'#f7e2cb',low:'#c99566',fade:'#e2bd93',sun:[.6,.54,.44],amb:[.58,.56,.58],glow:0,near:{clear:true,low:['plane','plane','cube0','cube1'],high:['party0','party1','party2']},
   tracks:[['#f4fbff','#69c3f5','#1c62c9','#153f8c','#f0385a'],['#ffffff','#9fdc7c','#2f9e54','#1f6f3a','#e8274b'],['#fdf6ff','#c39bf2','#6a35f0','#4822ad','#ff7a1a']]},
  {name:'The bay',scene:'bay',spots:['goldengate','liberty'],top:'#1478c4',mid:'#7cc9ea',fog:'#e6f6f3',low:'#58b9c6',sun:[.6,.56,.48],amb:[.53,.58,.64],glow:1,near:{low:['cloud'],high:BALLOONS},
   tracks:[['#ffffff','#ffd84f','#ff4f86','#c22762','#5b2fd0'],['#fffaf0','#ff9d76','#8a3fd1','#5d2794','#e8274b']]},
@@ -28,7 +28,9 @@ export var BONUS=[
  {name:'Outer space',scene:'space',spots:['saturn'],top:'#05061c',mid:'#0d0a30',fog:'#2c1d63',low:'#0c0828',sun:[.62,.58,.56],amb:[.46,.46,.62],glow:0,near:{clear:true,low:['asteroid'],high:['ufo','moonlet','ufo']},
   tracks:[['#f2ecff','#b48bff','#32e0d0','#178f88','#ff3f6c']]},
  {name:'Under the sea',scene:'reef',spots:['goldfish'],top:'#9beef7',mid:'#4cc4e6',fog:'#2496cc',fade:'#4aa9cf',low:'#11649f',sun:[.5,.56,.56],amb:[.5,.6,.72],glow:0,near:{clear:true,low:['bubbles'],high:['fish0','fish1','fish2']},
-  tracks:[['#fffbe6','#ffcf5c','#ff6a5a','#c23b3b','#e3245e']]}
+  tracks:[['#fffbe6','#ffcf5c','#ff6a5a','#c23b3b','#e3245e']]},
+ {name:'The daydream',scene:'dream',spots:['sonOfMan'],top:'#3f8fdc',mid:'#8cc6f2',fog:'#e4eef2',low:'#a9bcc4',sun:[.6,.56,.48],amb:[.54,.57,.62],glow:0,near:{low:['cloud'],high:['gent','apple','gent','hat']},
+  tracks:[['#fffaf0','#8fc7ef','#d8322f','#9c2226','#5fae35'],['#fffaf0','#a8d672','#3a3d4d','#262833','#d8322f']]}
 ];
 export var STAY=5; /* levels in each world before the next one */
 WORLDS.concat(BONUS).forEach(function(w){
