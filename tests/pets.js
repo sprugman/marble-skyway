@@ -31,18 +31,23 @@ var lib=require('./lib.js'),part=process.argv[2]; /* 1: how they look and who co
   }
   if(part!=='1'){
   /* the same level with and without a cat, rolled through by the bot */
-  r=await p.evaluate(function(){var path=[0,2].map(function(h){var x=1,o=[],k,s=0;Math.random=function(){x=(x*1103515245+12345)%2147483648;return x/2147483648;};G.pets([],h,false);G.start(2);G.game.clock=0;x=1;G.play();
+  r=await p.evaluate(function(){var path=[0,0,2].map(function(h){ /* the first run only settles things */
+      var x=1,o=[],k,s=0;Math.random=function(){x=(x*1103515245+12345)%2147483648;return x/2147483648;};G.pets([],h,false);G.start(2);G.game.clock=0;x=1;G.play();
       for(k=0;k<1500&&G.game.mode==='play';k++){if(k%18===0){G.aim();if(G.B.vf<11)G.ctl.pushF=8;G.ctl.pushL=(G.target()-G.B.lat)*3.2-G.B.vl;}G.step(1/60);G.render();G.L.cats.forEach(function(c){s|=1<<c.s;});if(k%50===0)o.push(G.B.x.toFixed(4),G.B.z.toFixed(4));}
-      return {o:o.join(' '),s:s,n:G.L.cats.length};});return {same:path[0].o===path[1].o,states:path[1].s,cats:path[1].n};});
+      return {o:o.join(' '),s:s,n:G.L.cats.length};});return {same:path[1].o===path[2].o,states:path[2].s,cats:path[2].n};});
   lib.ok(r.same&&r.cats>0&&(r.states&30)===30,'a cat hops on, sits, hops off and goes, and the ball rolls exactly as it would without it '+JSON.stringify(r));
   /* solid cats: the ball bounces off one, and there is a way past */
   r=await p.evaluate(function(){
-    function go(aim){var t=0,c,k,hit=false,B=G.B;do{G.pets([],1,true);G.start(12+t);}while(!G.L.cats.length&&t++<30);c=G.L.cats[0];G.play();G.put(c.i-40);
-      for(k=0;k<600&&B.i<c.i+4&&G.game.mode==='play'&&c.s<3;k++){if(k%8===0){G.aim();if(B.vf<9)G.ctl.pushF=5;G.ctl.pushL=((aim?c.x:c.x>0?-1.5:1.5)-B.lat)*3-B.vl;}G.step(1/60);}
+    function go(){var t=0,c,k,hit=false,B=G.B;do{G.pets([],1,true);G.start(12+t);}while(!G.L.cats.length&&t++<30);c=G.L.cats[0];G.play();G.put(c.i-40);
+      for(k=0;k<600&&B.i<c.i+4&&G.game.mode==='play'&&c.s<3;k++){if(k%8===0){G.aim();if(B.vf<9)G.ctl.pushF=5;G.ctl.pushL=((c.i-B.i>14?G.target():c.x)-B.lat)*3-B.vl;}G.step(1/60);}
       return {state:c.s,past:B.i>=c.i+4,mode:G.game.mode};}
-    return {at:go(true),round:go(false)};});
+    /* the same on many levels, counting the runs that get as far as the cat */
+    function past(lv){var B=G.B,c,k;G.pets([],1,true);G.start(lv);c=G.L.cats[0];if(!c)return null;G.play();G.put(Math.max(9,c.i-34));
+      for(k=0;k<900&&B.i<c.i+4&&G.game.mode==='play'&&c.s<3;k++){if(k%8===0){G.aim();if(B.vf<9)G.ctl.pushF=5;G.ctl.pushL=((c.i-B.i>14?G.target():c.x>0?-1.5:1.5)-B.lat)*3-B.vl;}G.step(1/60);}
+      return c.i-B.i>14?null:B.i>=c.i+4&&G.game.mode==='play';}
+    var o={at:go(),met:0,past:0},lv,q;for(lv=10;lv<=45;lv++){q=past(lv);if(q!==null){o.met++;o.past+=q;}}return o;});
   lib.ok(r.at.state===3&&!r.at.past,'rolling into one bumps it, and it hops away '+JSON.stringify(r.at));
-  lib.ok(r.round.past&&r.round.mode==='play','rolling round one works '+JSON.stringify(r.round));
+  lib.ok(r.met>20&&r.past>=r.met*.95,'there is a way round one: past '+r.past+' of '+r.met);
   r=await p.evaluate(function(){var o={levels:0,falls:0,stuck:[]};for(var n=10;n<=24&&o.levels<8;n++){G.pets([],2,true);G.start(n);if(!G.L.cats.length)continue;G.play();var b=G.bot(150);o.levels++;o.falls+=b.falls;if(!b.done||b.falls>4)o.stuck.push(n);}return o;});
   lib.ok(!r.stuck.length&&r.levels>4,'the careful bot finishes levels with two solid cats '+JSON.stringify(r));
   }

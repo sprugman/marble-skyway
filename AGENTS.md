@@ -27,7 +27,7 @@ There is no CI. Nothing builds or tests the game unless you do.
 
 - Controls are **flicks, not holding**. A resting finger does nothing.
 - The ball can go either way. The view turns round, gently, after a full second of rolling back. Levels do not need to be designed for playing backwards; it is for missed coins and side quests.
-- It should stay a challenge: the steering was tuned with the player, so do not make it much easier. No edge assists.
+- It should stay a challenge: the steering was tuned with the player, so do not make it much easier. No edge assists, and bends must not steer themselves: a ball that is only pushed forwards should drift wide, and leave the track on narrow switchbacks and corkscrews (`tests/bends.js`).
 - New ideas arrive gradually: `INTRO` in `src/plan.js` gives each kind of track its first level. Side quests and portals start later on. There will be many more levels than the hand-planned ones.
 - Vary the track: width, rails, surfaces, spirals, surprises.
 - Each world lasts five levels (`STAY` in `themes.js`), with a different landmark or track colour each level. Backdrops are paler than the track so that the way ahead stays easy to see. In landscape, about 0.3 of a thing's distance is as far above the player as it can reach and still fit on screen.

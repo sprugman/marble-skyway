@@ -11,9 +11,10 @@ import {burst} from './particles.js';
 
 export var B={x:0,y:0,z:0,vx:0,vy:0,vz:0,i:0,q:[0,0,0,1],w:[0,0,0],ground:0,n:[0,1,0],gv:[0,0,0],stun:0,boost:0,lat:0,vf:0,vl:0,grip:false};
 /* How each surface feels. side: how fast sideways sliding dies away (plain track 2.8), drag: rolling resistance (plain 1),
-   push: how well flicks bite (plain 1), turn: how much of a bend is followed for you (plain .93), vol/pitch: rolling sound */
-export var FEEL={ice:{side:.3,drag:.1,push:.6,turn:.6,vol:.5,pitch:1.9},honey:{side:7,drag:6,push:.8,turn:1,vol:.4,pitch:.4},
-  pebbles:{side:2.4,drag:1.5,push:1,turn:.93,vol:1.8,pitch:1.6},carpet:{side:6.5,drag:2.2,push:1,turn:1,vol:.3,pitch:.5}};
+   push: how well flicks bite (plain 1), wide: how hard bends throw the ball outwards (plain .85), vol/pitch: rolling sound */
+export var FEEL={ice:{side:.3,drag:.1,push:.6,wide:.72,vol:.5,pitch:1.9},honey:{side:7,drag:6,push:.8,wide:0,vol:.4,pitch:.4},
+  pebbles:{side:2.4,drag:1.5,push:1,wide:.85,vol:1.8,pitch:1.6},carpet:{side:6.5,drag:2.2,push:1,wide:.85,vol:.3,pitch:.5}};
+var WIDE=.85;
 export var CRUISE=14,MAXL=6; /* top speed from flicks, and the strongest sideways flick */
 var ct={d:0,n:[0,0,0],v:[0,0,0],e:0,o:null,k:0}; /* deepest contact this pass */
 function cand(M,d,nx,ny,nz,sx,sy,sz,e,o,k){if(d<=ct.d)return;ct.d=d;ct.e=e;ct.o=o;ct.k=k;
@@ -125,10 +126,11 @@ function steer(dt,mat,fe){
   vf+=a;
   if(B.stun<=0){
     if(on){
-      /* slopes pull at part strength so a slow ball can still climb, and bends are mostly followed for you */
-      slope=mat==='loop'?1:.6;bend=L.nodes[B.i].k*vf*vf;
+      /* Slopes pull at part strength so a slow ball can still climb. Bends are only partly followed for you: the rest is the
+         player's to steer, more of it the faster they go, and a smaller share where the bend is tight. */
+      slope=mat==='loop'?1:.6;k=L.nodes[B.i].k;bend=k*vf*vf*(mat==='pipe'?1:1-(fe?fe.wide:mat==='rail'?0:WIDE)/(1+abs(k)*6.7));
       a+=G*f[1]*slope*dt;
-      d+=(mat==='pipe'?bend*.45:G*r[1]*slope+bend*(fe?fe.turn:mat==='rail'?1:.93))*dt;
+      d+=(mat==='pipe'?bend*.45:G*r[1]*slope+bend)*dt;
       if(mat==='loop'&&abs(vf)<18)a+=(vf<0?-1:1)*60*dt; /* never drop anyone off the top */
       if(mat==='rail')d-=B.lat*14*dt; /* towards the middle */
     }
